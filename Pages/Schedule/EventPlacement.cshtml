@@ -1,0 +1,131 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Schedule.EventPlacement
+
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.Schedule
+
+@{
+    string[] resources = new string[] { "Owners" };
+}
+
+@section ControlsSection{
+    <div class="col-lg-9 control-section">
+        <div class="content-wrapper">
+            <ejs-schedule id="Schedule" width="100%" height="650px" cssClass="event-placement" selectedDate="DateTime.Today" currentView="TimelineMonth" resourceHeaderTemplate="#resource-template">
+                <e-schedule-group resources="@resources"></e-schedule-group>
+                <e-schedule-views>
+                    <e-schedule-view option="TimelineMonth"></e-schedule-view>
+                    <e-schedule-view option="Month"></e-schedule-view>
+                </e-schedule-views>
+                <e-schedule-resources>
+                    <e-schedule-resource dataSource="@Model.resourceData" field="OwnerId" title="Owner" name="Owners" allowMultiple="true" textField="text" idField="id" colorField="color"></e-schedule-resource>
+                </e-schedule-resources>
+                <e-schedule-eventsettings dataSource="@Model.eventData" placement="@Syncfusion.EJ2.Schedule.EventPlacement.Exact" enableTooltip="true"></e-schedule-eventsettings>
+            </ejs-schedule>
+        </div>
+    </div>
+    <div class="col-lg-3 property-section">
+        <table id="property" title="Properties" style="width: 100%">
+            <tbody>
+                <tr style="height: 50px">
+                    <td style="width: 100%">
+                        <ejs-checkbox id="exact-placement" change="onChange" checked="true" label="Exact Placement"></ejs-checkbox>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script id="resource-template" type="text/x-template">
+        <div class="template-wrap">
+            <div class="employee-category">
+                ${getEmployeeImage(data)}
+                <div class="employee-name">${getEmployeeName(data)}</div>
+                <div class="employee-designation">${getEmployeeDesignation(data)}</div>
+            </div>
+        </div>
+    </script>
+
+    <style>
+        .event-placement.e-schedule .e-timeline-month-view .e-resource-left-td {
+            width: 180px;
+        }
+
+        .event-placement.e-schedule .employee-image {
+            width: 40px;
+            height: 40px;
+            float: left;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .event-placement.e-schedule .employee-name {
+            font-size: 13px;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .event-placement.e-schedule .employee-designation {
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+
+    <script type="text/javascript">
+        function getEmployeeName(value) {
+            return value.resourceData[value.resource.textField];
+        }
+
+        function getEmployeeImage(value) {
+            var resourceName = getEmployeeName(value).toLowerCase();
+            var path = "@Url.Content("~/css/schedule/images/")";
+            return '<img class="employee-image" src="' + path + resourceName + '.png" alt="' + resourceName + '"/>';
+        }
+
+        function getEmployeeDesignation(value) {
+            return value.resourceData.designation;
+        }
+
+        function onChange(args) {
+            var scheduleObj = document.getElementById('Schedule').ej2_instances[0];
+            scheduleObj.eventSettings.placement = args.checked ? 'Exact' : 'Slot';
+            scheduleObj.dataBind();
+        }
+    </script>
+}
+
+@section Meta{
+                    <meta name="description" content="This example demonstrates the event placement in ASP.NET Core Scheduler control. Explore here for more details."/>
+                }
+@section ActionDescription{
+    <div id="action-description">
+        <p>
+            This sample demonstrates on how the events are rendered at exact time placement in day based slot views. With Exact placement, each appointment is drawn from its actual start time to its end time within the
+            day cell. With Slot placement, each appointment fills the whole day cell. Use the <b>Exact Placement</b> check
+            box in the property panel to switch between the two placements.
+        </p>
+    </div>
+}
+@section Description{
+    <div id="description">
+        <p>
+            The placement is set with the <code>placement</code> option of <code>eventSettings</code>, which accepts
+            <code>Exact</code> or <code>Slot</code>. When the check box is selected, its <code>change</code> event
+            sets <code>eventSettings.placement</code> to <code>Exact</code>, and when it is cleared, to <code>Slot</code>.
+            It then calls <code>dataBind</code> to apply the change.
+        </p>
+        <p>
+            Looking for the full ASP.NET Core Scheduler component overview, features, pricing, and documentation? Visit our <a target="_blank" href="https://www.syncfusion.com/scheduler-sdk/aspnet-core-scheduler" aria-label="Navigate to the ASP.NET Core Scheduler FT page">ASP.NET Core Scheduler</a> page.
+        </p>
+    </div>
+}
+@section Title{
+                    <title>ASP.NET Core Scheduler Event Placement Example - Syncfusion Demos </title>
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Event Placement in ASP.NET Core Scheduler Control</h1>
+                }

@@ -1,0 +1,388 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Chart.DecimalIntervalsModel
+
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+
+    <div class="col-lg-8 control-section">
+        <div>
+            <ejs-chart id="allowDecimalsChart"
+                       load="load"
+                       loaded="loaded"
+                       axisLabelRender="axisLabelRender"
+                       title="Milano Cortina 2026 Winter Olympics – Medals Won, Ranks 14 to 17"
+                       subTitle="Source: Milano Cortina 2026 final medal table, olympics.com"
+                       style="display: block; text-align: center">
+
+                <e-chart-chartarea>
+                    <e-chartarea-border width="0"></e-chartarea-border>
+                </e-chart-chartarea>
+
+                <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category">
+                    <e-majorgridlines width="0"></e-majorgridlines>
+                    <e-majorticklines width="0"></e-majorticklines>
+                </e-chart-primaryxaxis>
+
+                <e-chart-primaryyaxis title="Number of Medals"
+                                     allowDecimals="false">
+                    <e-linestyle width="0"></e-linestyle>
+                    <e-majorticklines width="0"></e-majorticklines>
+                    <e-majorgridlines dashArray="4,4"></e-majorgridlines>
+                </e-chart-primaryyaxis>
+
+                <e-chart-legendsettings visible="true"
+                                        position="@Syncfusion.EJ2.Charts.LegendPosition.Top">
+                </e-chart-legendsettings>
+
+                <e-series-collection>
+                    <e-series dataSource="@Model.MedalData"
+                              xName="Country"
+                              yName="Gold"
+                              name="Gold"
+                              fill="#D4A017"
+                              type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column"
+                              columnWidth="0.7"
+                              columnSpacing="0.08">
+
+                        <e-series-cornerradius topLeft="6"
+                                               topRight="6">
+                        </e-series-cornerradius>
+
+                        <e-series-marker>
+                            <e-series-datalabel visible="true"
+                                                position="@Syncfusion.EJ2.Charts.LabelPosition.Outer">
+                                <e-font size="13px"
+                                        fontWeight="600">
+                                </e-font>
+                            </e-series-datalabel>
+                        </e-series-marker>
+                    </e-series>
+
+                    <e-series dataSource="@Model.MedalData"
+                              xName="Country"
+                              yName="Silver"
+                              name="Silver"
+                              fill="#9CA3AF"
+                              type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column"
+                              columnWidth="0.7"
+                              columnSpacing="0.08">
+
+                        <e-series-cornerradius topLeft="6"
+                                               topRight="6">
+                        </e-series-cornerradius>
+
+                        <e-series-marker>
+                            <e-series-datalabel visible="true"
+                                                position="@Syncfusion.EJ2.Charts.LabelPosition.Outer">
+                                <e-font size="13px"
+                                        fontWeight="600">
+                                </e-font>
+                            </e-series-datalabel>
+                        </e-series-marker>
+                    </e-series>
+
+                    <e-series dataSource="@Model.MedalData"
+                              xName="Country"
+                              yName="Bronze"
+                              name="Bronze"
+                              fill="#B87333"
+                              type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column"
+                              columnWidth="0.7"
+                              columnSpacing="0.08">
+
+                        <e-series-cornerradius topLeft="6"
+                                               topRight="6">
+                        </e-series-cornerradius>
+
+                        <e-series-marker>
+                            <e-series-datalabel visible="true"
+                                                position="@Syncfusion.EJ2.Charts.LabelPosition.Outer">
+                                <e-font size="13px"
+                                        fontWeight="600">
+                                </e-font>
+                            </e-series-datalabel>
+                        </e-series-marker>
+                    </e-series>
+                </e-series-collection>
+            </ejs-chart>
+
+            <div class="ad-labels-row">
+                <span class="ad-labels-title">
+                    Y-axis labels with
+                    <code>
+                        allowDecimals:
+                        <span id="allowDecimalsValue">false</span>
+                    </code>
+                </span>
+
+                <span id="axisLabels"
+                      class="ad-labels"
+                      aria-live="polite">
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 property-section">
+        <div>
+            <table id="property"
+                   title="Properties"
+                   class="property-panel-table"
+                   style="width: 100%">
+
+                <tbody>
+                    <tr style="height: 50px">
+                        <td style="width: 60%">
+                            <div>Allow decimals</div>
+                        </td>
+
+                        <td style="width: 40%">
+                            <ejs-switch id="allowDecimals"
+                                        checked="false"
+                                        change="allowDecimalsChange">
+                            </ejs-switch>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2">
+                            <div class="ad-legend">
+                                <span class="ad-chip">1</span>
+                                Whole-number axis label
+                            </div>
+
+                            <div class="ad-legend">
+                                <span class="ad-chip ad-chip-decimal">
+                                    0.5
+                                </span>
+                                Decimal axis label, not applicable to medal counts
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="~/scripts/chart/theme-color.js"></script>
+
+    <script>
+        function load(args) {
+            loadChartTheme(args);
+        }
+
+        function loaded(args) {
+            updateAxisLabels(args.chart);
+        }
+
+        function axisLabelRender(args) {
+            if (
+                args.axis.name === 'primaryYAxis' &&
+                args.value % 1 !== 0
+            ) {
+                args.labelStyle.color = '#DC2626';
+                args.labelStyle.fontWeight = '600';
+            }
+        }
+
+        function allowDecimalsChange(args) {
+            var chartElement =
+                document.getElementById('allowDecimalsChart');
+
+            if (
+                !chartElement ||
+                !chartElement.ej2_instances ||
+                !chartElement.ej2_instances.length
+            ) {
+                return;
+            }
+
+            var chart = chartElement.ej2_instances[0];
+
+            chart.primaryYAxis.allowDecimals = args.checked;
+            chart.refresh();
+        }
+
+        function updateAxisLabels(chart) {
+            var labelsElement =
+                document.getElementById('axisLabels');
+
+            var propertyValueElement =
+                document.getElementById('allowDecimalsValue');
+
+            if (
+                !chart ||
+                !labelsElement ||
+                !propertyValueElement
+            ) {
+                return;
+            }
+
+            labelsElement.innerHTML = '';
+
+            var visibleLabels =
+                chart.primaryYAxis.visibleLabels || [];
+
+            for (var index = 0;
+                index < visibleLabels.length;
+                index++) {
+
+                var label = visibleLabels[index];
+                var isDecimal = label.value % 1 !== 0;
+                var chip = document.createElement('span');
+
+                chip.className =
+                    'ad-chip' +
+                    (isDecimal
+                        ? ' ad-chip-decimal'
+                        : '');
+
+                chip.textContent = label.text;
+
+                chip.title = isDecimal
+                    ? 'A medal count cannot be ' +
+                        label.text
+                    : label.text + ' medals';
+
+                labelsElement.appendChild(chip);
+            }
+
+            propertyValueElement.textContent =
+                String(chart.primaryYAxis.allowDecimals);
+        }
+    </script>
+}
+
+@* Custom code start *@
+
+@section Scripts {
+}
+
+<style>
+    #control-container {
+        padding: 0 !important;
+    }
+
+    .ad-labels-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px 0 14px;
+        font-size: 13px;
+    }
+
+    .ad-labels-title code {
+        font-size: 12px;
+    }
+
+    .ad-labels {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .ad-chip {
+        display: inline-block;
+        min-width: 28px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: rgba(99, 102, 241, 0.14);
+        color: #6366f1;
+        font-family: ui-monospace, SFMono-Regular, Menlo,
+            Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .ad-chip-decimal {
+        background: rgba(220, 38, 38, 0.12);
+        color: #dc2626;
+        text-decoration: line-through;
+    }
+
+    .ad-legend {
+        margin: 8px 0;
+        font-size: 12px;
+        opacity: 0.85;
+    }
+</style>
+
+@section Meta {
+    <meta name="description"
+          content="This example demonstrates the allowDecimals property of the numeric axis in the ASP.NET Core Chart control." />
+}
+
+@* Custom code end *@
+
+@section ActionDescription {
+    <p>
+        This ASP.NET Core Chart example shows the gold, silver, and
+        bronze medals won by countries ranked 14th to 17th at the
+        Milano Cortina 2026 Winter Olympics. Medal counts are always
+        whole numbers, so the Y-axis initially uses
+        <code><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.Charts.ChartAxis.html#Syncfusion_EJ2_Charts_ChartAxis_AllowDecimals"
+            aria-label="Navigate to the API Reference for allowDecimals in ASP.NET Core Chart control">allowDecimals</a></code> set to <code>false</code>. Enable
+        <code>allowDecimals</code> to permit decimal intervals when the
+        axis calculates its labels.
+    </p>
+}
+
+@section Description {
+    <p>
+        The <code><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.Charts.ChartAxis.html#Syncfusion_EJ2_Charts_ChartAxis_AllowDecimals"
+            aria-label="Navigate to the API Reference for allowDecimals in ASP.NET Core Chart control">allowDecimals</a></code> property controls whether the
+        automatically calculated numeric-axis interval can contain
+        decimal values. The property is enabled by default.
+    </p>
+    <p>
+        The <code><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.Charts.ChartAxis.html#Syncfusion_EJ2_Charts_ChartAxis_AllowDecimals"
+            aria-label="Navigate to the API Reference for allowDecimals in ASP.NET Core Chart control">allowDecimals</a></code> property is applicable only to the numeric axis. It has no effect on other axis types,
+        such as the category axis.
+    </p>
+    <ul>
+        <li>
+            When <code>allowDecimals</code> is <code>true</code>,
+            the axis can calculate decimal intervals such as
+            <code>0.5</code>.
+        </li>
+
+        <li>
+            When <code>allowDecimals</code> is <code>false</code>,
+            the automatically calculated interval is restricted to a
+            whole number. This is appropriate for countable values
+            such as medals, people, orders, or tickets.
+        </li>
+    </ul>
+
+    <p>
+        The Chart automatically calculates the Y-axis range and
+        interval based on the data. The row below the Chart displays
+        the labels currently generated for the Y-axis.
+    </p>
+
+    <p>
+        More information about <code>allowDecimals</code> can be found
+        in this
+        <a target="_blank"
+           href="https://help.syncfusion.com/chart-sdk/asp-net-core/charts/axis/axis-types/numeric-axis#allow-decimals"
+           aria-label="Navigate to the documentation for allowDecimals in ASP.NET Core Chart control">
+            documentation section
+        </a>.
+    </p>
+}
+
+@section Title {
+    <title>
+        ASP.NET Core Chart Allow Decimals Example - Syncfusion Demos
+    </title>
+}
+
+@section Header {
+    <h1 class="sb-sample-text">
+        Example of Allow Decimals in ASP.NET Core Chart Control
+    </h1>
+}

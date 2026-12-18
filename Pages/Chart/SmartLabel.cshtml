@@ -1,0 +1,407 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Chart.SmartLabelModel
+@using Syncfusion.EJ2
+@using System.Linq
+@using EJ2CoreSampleBrowser.Pages.Chart
+@{
+    var D = Model.Data;
+}
+
+@section ControlsSection {
+    <div class="col-lg-8 control-section">
+        <div class="sdl-shell">
+<ejs-accumulationchart id="container" title="World GDP by Economy (Current US$)" subTitle="Source: World Bank, GDP (current US$), 2025" enableSmartLabels="true" enableBorderOnMouseMove="false"
+                                   height="540px" load="load" resized="resized" pointRender="pointRender"
+                                   textRender="textRender" tooltipRender="tooltipRender">
+                <e-accumulation-series-collection>
+                    <e-accumulation-series dataSource="@D.Economies" xName="Name" yName="Billions" name="GDP" startAngle="30" endAngle="390" radius="68%"
+                                           type="@Syncfusion.EJ2.Charts.AccumulationType.Pie" groupMode="@Syncfusion.EJ2.Charts.GroupModes.Point" groupTo="60"
+                                           legendShape="@Syncfusion.EJ2.Charts.LegendShape.Circle">
+                        <e-accumulationseries-datalabel visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside" maxWidth="100" textOverflow="Ellipsis" textWrap="Normal">
+                            <e-connectorstyle type="@Syncfusion.EJ2.Charts.ConnectorType.Line" length="20px" width="1"></e-connectorstyle>
+                            <e-font size="11px" fontWeight="500"></e-font>
+                        </e-accumulationseries-datalabel>
+                    </e-accumulation-series>
+                </e-accumulation-series-collection>
+                <e-accumulationchart-titlestyle position="@Syncfusion.EJ2.Charts.TitlePosition.Custom" fontWeight="600" size="16px"></e-accumulationchart-titlestyle>
+                <e-accumulationchart-legendsettings visible="true" position="@Syncfusion.EJ2.Charts.LegendPosition.Right">
+                    <e-legendsettings-textstyle size="11px"></e-legendsettings-textstyle>
+                </e-accumulationchart-legendsettings>
+                <e-accumulationchart-tooltipsettings enable="true" enableHighlight="true" enableTextWrap="true" header=""></e-accumulationchart-tooltipsettings>
+            </ejs-accumulationchart>
+        </div>
+    </div>
+    <div class="col-lg-4 property-section">
+        <table id="property" title="Properties" style="width: 100%">
+            <tr style="height: 50px">
+                <td style="width: 55%">
+                    <div>Smart Labels</div>
+                </td>
+                <td style="width: 45%">
+                    <ejs-switch id="SmartLabels"
+                                checked="true"
+                                change="smartChange">
+                    </ejs-switch>
+                </td>
+            </tr>
+
+            <tr style="height: 60px">
+                <td style="width: 55%">
+                    <div>
+                        Slices Before Others
+                        <span id="SliceCountValue">60</span>
+                    </div>
+                </td>
+                <td style="width: 45%">
+                <input type="range"
+                    id="SliceCount"
+                    name="SliceCount"
+                    min="10"
+                    max="@Convert.ToInt32(Math.Ceiling(D.Economies.Count / 10.0) * 10)"
+                    step="10"
+                    value="60"
+                    style="width: 100%"
+                    oninput="countChange(this.value)">
+                </td>
+            </tr>
+
+            <tr style="height: 50px">
+                <td style="width: 55%">
+                    <div>Long Labels</div>
+                </td>
+                <td style="width: 45%">
+                    <ejs-dropdownlist id="LabelOverflow"
+                                    dataSource="@Model.Overflow"
+                                    index="0"
+                                    change="overflowChange"
+                                    popupHeight="220px">
+                    </ejs-dropdownlist>
+                </td>
+            </tr>
+
+            <tr style="height: 60px">
+                <td style="width: 55%">
+                    <div>Maximum Label Width (px)</div>
+                </td>
+                <td style="width: 45%">
+                <input type="range"
+                    id="LabelWidth"
+                    name="LabelWidth"
+                    min="50"
+                    max="160"
+                    step="10"
+                    value="100"
+                    style="width: 100%"
+                    oninput="widthChange(this.value)">
+                </td>
+            </tr>
+
+            <tr style="height: 50px">
+                <td style="width: 55%">
+                    <div>Connector</div>
+                </td>
+                <td style="width: 45%">
+                    <ejs-dropdownlist id="ConnectorType"
+                                    dataSource="@Model.Connectors"
+                                    index="0"
+                                    change="connectorChange"
+                                    popupHeight="220px">
+                    </ejs-dropdownlist>
+                </td>
+            </tr>
+
+            <tr style="height: 50px">
+                <td style="width: 55%">
+                    <div>Label Text</div>
+                </td>
+                <td style="width: 45%">
+                    <ejs-dropdownlist id="LabelText"
+                                    dataSource="@Model.LabelTexts"
+                                    index="0"
+                                    change="textChange"
+                                    popupHeight="220px">
+                    </ejs-dropdownlist>
+                </td>
+            </tr>
+        </table>
+</div>
+<style>
+    .sdl-shell { padding: 4px 8px 0; --sdl-line: rgba(0, 0, 0, .14); --sdl-muted: #5b6472; }
+    body.dark-theme .sdl-shell, .e-dark-mode .sdl-shell, .fluent2-dark .sdl-shell, .material3-dark .sdl-shell,
+    .tailwind-dark .sdl-shell, .tailwind3-dark .sdl-shell, .bootstrap5-dark .sdl-shell, .fabric-dark .sdl-shell,
+    .bootstrap4-dark .sdl-shell, .highcontrast .sdl-shell { --sdl-line: rgba(255, 255, 255, .22); --sdl-muted: #cbd5e1; }
+    .highcontrast .sdl-shell { --sdl-line: #ffffff; --sdl-muted: #ffffff; }
+    .sdl-shell { --sdl-accent: #2563eb; --sdl-tint: rgba(37, 99, 235, .08); }
+    body.dark-theme .sdl-shell, .e-dark-mode .sdl-shell, .fluent2-dark .sdl-shell, .material3-dark .sdl-shell,
+    .tailwind-dark .sdl-shell, .tailwind3-dark .sdl-shell, .bootstrap5-dark .sdl-shell, .fabric-dark .sdl-shell,
+    .bootstrap4-dark .sdl-shell { --sdl-accent: #60a5fa; --sdl-tint: rgba(96, 165, 250, .16); }
+    .highcontrast .sdl-shell { --sdl-accent: #ffd700; --sdl-tint: rgba(255, 215, 0, .14); }
+    #container { min-height: 460px; }
+    .sdl-selection { margin: 4px 0 8px; font-size: 13px; min-height: 1.5em; }
+    @@media (max-width: 640px) {
+        #container { min-height: 400px; }
+    }
+</style>
+<script src="~/scripts/chart/theme-color.js"></script>
+<script>
+var isDevice = ej.base.Browser.isDevice;
+var intl = new ej.base.Internationalization();
+var economies = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(D.Economies.Select(e => new { e.Name, e.Rank, e.Year, e.Gdp })));
+var latestYear = @D.LatestYear;
+var byName = {};
+economies.forEach(function (e) { byName[e.Name] = e; });
+var labelMode = 'name';
+var compactLayout = false;
+
+var formatUsd = function (value) {
+    if (value >= 1e12) { return '$' + intl.formatNumber(value / 1e12, { format: 'n2' }) + ' T'; }
+    if (value >= 1e9) { return '$' + intl.formatNumber(value / 1e9, { format: 'n1' }) + ' B'; }
+    return '$' + intl.formatNumber(value / 1e6, { format: 'n0' }) + ' M';
+};
+var formatPct = function (value) { return intl.formatNumber(value, { format: value < 0.1 ? 'n2' : 'n1' }) + '%'; };
+var smartLabelChart = function () {
+    return document.getElementById('container').ej2_instances[0];
+};
+
+var smartLabelControl = function (id) {
+    return document.getElementById(id).ej2_instances[0];
+};
+var setText = function (id, text) {
+    var el = document.getElementById(id);
+    if (el) { el.textContent = text; }
+};
+
+// Redraw without animation after a property change (same approach as the Grouping sample).
+var redraw = function () {
+    var chart = smartLabelChart();
+
+    chart.series[0].animation.enable = false;
+    chart.refresh();
+};
+var initialLayoutApplied = false;
+
+function load(args) {
+ loadAccumulationChartTheme(args);
+updateTitlePosition(args.accumulation);
+
+ var chart = args.accumulation;
+ var series = chart.series[0];
+ var dark = /dark|highcontrast/i.test(chart.theme);
+
+ series.border.width = 0;
+ series.border.color = dark ? '#1f2937' : '#ffffff';
+ if (!initialLayoutApplied) {
+  compactLayout =
+   isDevice ||
+   document.getElementById('container').offsetWidth < 640;
+
+  var reduceMotion =
+   window.matchMedia &&
+   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  series.animation.enable = !reduceMotion;
+
+  applyLayout(chart, compactLayout);
+  series.groupTo = String(compactLayout ? 20 : 60);
+
+  initialLayoutApplied = true;
+ }
+}
+function updateTitlePosition(chart) {
+    var width = document.getElementById('container').offsetWidth;
+    chart.titleStyle.x = width * (ej.base.Browser.isDevice ? 0.5 : 0.45);
+    chart.titleStyle.y = 15;
+}
+function applyLayout(pie, narrow) {
+    var series = pie.series[0];
+    pie.height = narrow ? '440px' : '540px';
+    pie.titleStyle.size = narrow ? '14px' : '16px';
+    pie.tooltip.enableTextWrap = true;
+    pie.tooltip.textStyle.size = narrow ? '10px' : '12px';
+    pie.legendSettings.position = narrow ? 'Bottom' : 'Right';
+    series.radius = narrow ? '40%' : '66%';
+    series.dataLabel.maxWidth = narrow ? 65 : 100;
+    series.dataLabel.connectorStyle.length = narrow ? '8px' : '20px';
+    series.dataLabel.font.size = narrow ? '9px' : '11px';
+}
+
+
+// Switch between the narrow and wide layouts when the window or sample pane is resized.
+function resized(args) {
+    var chart = smartLabelChart();
+    var isNarrow = isDevice || args.currentSize.width < 640;
+    updateTitlePosition(chart);
+    if (isNarrow === compactLayout) {
+        return;
+    }
+
+    compactLayout = isNarrow;
+    applyLayout(chart, isNarrow);
+
+    var widthSlider = document.getElementById('LabelWidth');
+    if (widthSlider) {
+        widthSlider.value = String(chart.series[0].dataLabel.maxWidth);
+    }
+
+    setTimeout(function () {
+        chart.refresh();
+    }, 0);
+}
+function pointRender(args) { args.border = { width: 1, color: args.fill }; }
+function textRender(args) {
+    var name = String(args.point.x);
+    args.text = labelMode === 'share' ? name + ': ' + formatPct(args.point.percentage) : name;
+}
+function tooltipRender(args) {
+    var point = args.point;
+    var economy = byName[String(point.x)];
+    var yearNote = economy && economy.Year < latestYear ? ' (' + economy.Year + ')' : '';
+    args.text = '<b>' + point.x + '</b><br/>GDP: <b>' + formatUsd(point.y * 1e9) + '</b>' + yearNote +
+        '<br/>Share: <b>' + formatPct(point.percentage) + '</b>' +
+        (economy ? '<br/>Rank: <b>#' + economy.Rank + '</b>' : '');
+}
+function pointClick(args) {
+    var point = args.point;
+    var economy = byName[String(point.x)];
+    var chart = smartLabelChart();
+
+    var text =
+        'Others groups ' +
+        (economies.length - Number(chart.series[0].groupTo)) +
+        ' smaller economies: ' +
+        formatUsd(point.y * 1e9) +
+        ' together, ' +
+        formatPct(point.percentage) +
+        ' of the slices shown.';
+
+    if (economy) {
+        text =
+            economy.Name +
+            ' ranks #' +
+            economy.Rank +
+            ' with ' +
+            formatUsd(economy.Gdp) +
+            ', ' +
+            formatPct(point.percentage) +
+            ' of the slices shown.';
+    }
+
+    setText('sdl-selection', text);
+}
+
+// Property panel
+function smartChange() {
+    var chart = smartLabelChart();
+
+    chart.enableSmartLabels =
+        smartLabelControl('SmartLabels').checked;
+
+    redraw();
+}
+
+function countChange(value) {
+ var chart = smartLabelChart();
+ var count = Number(value);
+ var showAll = count >= economies.length;
+
+ chart.series[0].groupTo = String(
+  showAll ? economies.length : count
+ );
+
+ setText(
+  'SliceCountValue',
+  showAll ? 'All' : String(count)
+ );
+
+ redraw();
+}
+
+function widthChange(value) {
+ var chart = smartLabelChart();
+ var width = Number(value);
+
+ chart.series[0].dataLabel.maxWidth = width;
+
+ redraw();
+}
+
+function overflowChange() {
+ var chart = smartLabelChart();
+ var value = smartLabelControl('LabelOverflow').value;
+ var dataLabel = chart.series[0].dataLabel;
+
+ if (value === 'Wrap') {
+  dataLabel.textWrap = 'Wrap';
+ } else {
+  dataLabel.textWrap = 'Normal';
+  dataLabel.textOverflow = value;
+ }
+
+ redraw();
+}
+
+function connectorChange() {
+    var chart = smartLabelChart();
+
+    chart.series[0].dataLabel.connectorStyle.type =
+        smartLabelControl('ConnectorType').value;
+
+    redraw();
+}
+
+function textChange() {
+    var value = smartLabelControl('LabelText').value;
+
+    labelMode =
+        value === 'Economy and share' ? 'share' : 'name';
+
+    redraw();
+}
+</script>
+}
+
+@*custom code start*@
+@section Meta {
+    <meta name="description" content="This example demonstrates the Smart Labels in ASP.NET Core Accumulation Chart control. Explore here for more details." />
+}
+@*custom code end*@
+@section ActionDescription {
+    <p>
+        This sample breaks down world GDP by economy using the latest World Bank figures. It demonstrates how smart data
+        labels in the Accumulation Chart keep a crowded pie readable with outside placement, connectors and trimmed or
+        wrapped text.
+    </p>
+}
+@section Description {
+    <div id="description">
+        <p>
+        In this example, about two hundred economies share one pie, and most slices are only a few pixels wide. With
+        <code>enableSmartLabels</code> turned on, the chart arranges outside labels into columns on each side of the pie
+        and hides any label that cannot be placed without overlapping another. Turn the <b>Smart Labels</b> switch off to
+        compare the result.
+    </p>
+    <p>
+        Labels are placed with <code>dataLabel.position</code> set to <code>Outside</code> and joined to their slices
+        through <code>connectorStyle</code>, whose <code>type</code> can be <code>Line</code> or <code>Curve</code>.
+        <code>maxWidth</code> limits label width, <code>textOverflow</code> trims long names with an ellipsis or clips
+        them, and <code>textWrap</code> breaks them across lines. Series grouping through <code>groupMode</code> and
+        <code>groupTo</code> combines the smallest economies into an Others slice. The <code>textRender</code> event adds
+        the share to each label.
+    </p>
+    <p>
+        GDP figures come from the World Bank (CC BY 4.0). The data is a static snapshot bundled with the sample, so it
+        works offline. Hover over or tap a slice to see its value, share and rank.
+    </p>
+    <p>
+        More information on smart labels can be found in this
+        <a target="_blank" href="https://ej2.syncfusion.com/aspnetcore/documentation/accumulation-chart/data-label#smart-labels"
+            aria-label="Navigate to the documentation for Smart Labels in ASP.NET Core Accumulation Chart control">documentation section</a>.
+    </p>
+    </div>
+}
+@section Title {
+    <title>ASP.NET Core Chart Smart Labels Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Example of Smart Labels in ASP.NET Core Chart Control</h1>
+}

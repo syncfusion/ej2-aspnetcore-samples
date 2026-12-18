@@ -1,0 +1,57 @@
+@page
+@using EJ2CoreSampleBrowser.Models
+@using Syncfusion.EJ2.Gantt
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="content-wrapper">
+            <ejs-gantt id="SCurve" dataSource="@GanttData.SCurveData()" height="650px"
+                rowHeight="46" taskbarHeight="25" treeColumnIndex="1"
+                projectStartDate="10/04/2026" projectEndDate="01/09/2027">
+                <e-gantt-taskfields id="TaskID" name="TaskName" startDate="StartDate" duration="Duration"
+                    progress="Progress" dependency="Predecessor" child="SubTasks">
+                </e-gantt-taskfields>
+                <e-gantt-columns>
+                    <e-gantt-column field="TaskID" width="80"></e-gantt-column>
+                    <e-gantt-column field="TaskName" headerText="Name" width="250"></e-gantt-column>
+                    <e-gantt-column field="StartDate"></e-gantt-column>
+                    <e-gantt-column field="Duration"></e-gantt-column>
+                    <e-gantt-column field="Predecessor"></e-gantt-column>
+                    <e-gantt-column field="Progress"></e-gantt-column>
+                </e-gantt-columns>
+                <e-gantt-splittersettings columnIndex="2"></e-gantt-splittersettings>
+                <e-gantt-scurvesettings visible="true">
+                    <e-gantt-scurvedatas>
+                        <e-gantt-scurvedata field="@Syncfusion.EJ2.Gantt.SCurveField.Progress"></e-gantt-scurvedata>
+                        <e-gantt-scurvedata field="@Syncfusion.EJ2.Gantt.SCurveField.Duration"></e-gantt-scurvedata>
+                    </e-gantt-scurvedatas>
+                </e-gantt-scurvesettings>
+            </ejs-gantt>
+        </div>
+    </div>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates the S-Curve feature in the Gantt Chart, visualizing cumulative duration and cumulative progress throughout an office fit-out project.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>The S-Curve feature visualizes cumulative project values over time to help track overall performance. The <code>sCurveSettings.dataSet</code> property defines which task fields appear in the S-Curve view; this sample includes cumulative <code>Progress</code> and <code>Duration</code>.</p>
+        <p>More information on the Essential<sup>®</sup> ASP.NET Core Gantt Chart can be found in the <a target="_blank" href="https://ej2.syncfusion.com/aspnetcore/documentation/gantt/overview">Gantt Chart</a> documentation.</p>
+        <br />
+        <p>Looking for the full ASP.NET Core Gantt Chart component overview, features, pricing, and documentation? Visit the <a target="_blank" href="https://www.syncfusion.com/gantt-sdk/aspnet-core-gantt-chart">ASP.NET Core Gantt Chart</a> page.</p>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the S-Curve feature in the ASP.NET Core Gantt control." />
+}
+@section Title {
+    <title>ASP.NET Core Gantt S-Curve Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class="sb-sample-text">Example of S-Curve in ASP.NET Core Gantt Control</h1>
+}

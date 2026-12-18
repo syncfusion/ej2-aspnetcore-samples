@@ -1,0 +1,94 @@
+@page
+@using EJ2CoreSampleBrowser.Models
+@using Syncfusion.EJ2.Gantt
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="content-wrapper">
+            <ejs-gantt id="CustomAggregateColumn" dataSource="@GanttData.CustomAggregateData()" height="640px"
+                treeColumnIndex="1" allowPdfExport="true" allowFiltering="true" allowSorting="true" toolbarClick="onCustomAggregateToolbarClick"
+                toolbar="@(new List<string> { "PdfExport" })"
+                projectStartDate="12/30/2025" projectEndDate="05/30/2026">
+                <e-gantt-taskfields id="TaskID" name="TaskName" parentID="ParentID" startDate="StartDate"
+                    endDate="EndDate" duration="Duration" progress="Progress" dependency="Predecessor">
+                </e-gantt-taskfields>
+                <e-gantt-columns>
+                    <e-gantt-column field="TaskID" width="80"></e-gantt-column>
+                    <e-gantt-column field="TaskName" headerText="Name" width="240"></e-gantt-column>
+                    <e-gantt-column field="PlannedBudget" headerText="Planned Budget" format="C0" width="170"></e-gantt-column>
+                    <e-gantt-column field="ActualCost" headerText="Actual Cost" format="C0" width="170"></e-gantt-column>
+                    <e-gantt-column field="StartDate"></e-gantt-column>
+                    <e-gantt-column field="Duration"></e-gantt-column>
+                    <e-gantt-column field="Progress"></e-gantt-column>
+                    <e-gantt-column field="Predecessor"></e-gantt-column>
+                </e-gantt-columns>
+                <e-gantt-splittersettings position="40%"></e-gantt-splittersettings>
+                <e-gantt-labelsettings taskLabel="Progress" rightLabel="TaskName"></e-gantt-labelsettings>
+                <e-gantt-aggregates>
+                    <e-gantt-aggregate showChildSummary="true">
+                        <e-gantt-aggregate-columns>
+                            <e-gantt-aggregate-column field="PlannedBudget" columnName="PlannedBudget" type="Sum"
+                                format="C0" footerTemplate="Planned: $${Sum}"></e-gantt-aggregate-column>
+                            <e-gantt-aggregate-column field="ActualCost" columnName="ActualCost" type="Sum"
+                                format="C0" footerTemplate="Actual: $${Sum}"></e-gantt-aggregate-column>
+                        </e-gantt-aggregate-columns>
+                    </e-gantt-aggregate>
+                    <e-gantt-aggregate showChildSummary="true">
+                        <e-gantt-aggregate-columns>
+                            <e-gantt-aggregate-column field="ActualCost" columnName="ActualCost" type="Custom"
+                                customAggregate="@("budgetUtilizationAggregate")"
+                                footerTemplate="Utilization: ${Custom}%"></e-gantt-aggregate-column>
+                        </e-gantt-aggregate-columns>
+                    </e-gantt-aggregate>
+                </e-gantt-aggregates>
+            </ejs-gantt>
+        </div>
+    </div>
+    <script>
+        function onCustomAggregateToolbarClick(args) {
+            if (args.item.id === 'CustomAggregateColumn_pdfexport') {
+                document.getElementById('CustomAggregateColumn').ej2_instances[0].pdfExport();
+            }
+        }
+
+        function budgetUtilizationAggregate(data) {
+            var records = data.result || data;
+            var plannedBudget = 0;
+            var actualCost = 0;
+            for (var index = 0; index < records.length; index++) {
+                if (records[index].isSummaryRow) {
+                    continue;
+                }
+                plannedBudget += records[index].PlannedBudget || 0;
+                actualCost += records[index].ActualCost || 0;
+            }
+            return plannedBudget > 0 ? ((actualCost / plannedBudget) * 100).toFixed(1) : '0.0';
+        }
+    </script>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates a custom aggregate column in the Gantt Chart to calculate Budget Utilization (%) from planned budget and actual task costs.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>The <code>customAggregate</code> property calculates Budget Utilization (%) from <code>Actual Cost</code> and <code>Planned Budget</code> for child tasks. Standard Sum aggregates display planned and actual amounts alongside the custom percentage.</p>
+        <p>As tasks are edited, the custom aggregate values are recalculated using the latest project data.</p>
+        <p>More information on the Essential<sup>®</sup> ASP.NET Core Gantt Chart can be found in the <a target="_blank" href="https://ej2.syncfusion.com/aspnetcore/documentation/gantt/columns">columns</a> documentation section.</p>
+        <br />
+        <p>Looking for the full ASP.NET Core Gantt Chart component overview, features, pricing, and documentation? Visit the <a target="_blank" href="https://www.syncfusion.com/gantt-sdk/aspnet-core-gantt-chart">ASP.NET Core Gantt Chart</a> page.</p>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates custom aggregate columns in the ASP.NET Core Gantt control." />
+}
+@section Title {
+    <title>ASP.NET Core Gantt Custom Aggregate Column Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class="sb-sample-text">Example of Custom Aggregate Column in ASP.NET Core Gantt Control</h1>
+}

@@ -1,0 +1,593 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Schedule.TimelineZooming
+@using Syncfusion.EJ2
+
+@{
+    string zoomToolbarTemplate =
+        "<div class='zoom-toolbar-wrapper'><span id='zoom-level-label' class='zoom-level-label'>Zoom " +
+        (Model.InitialZoomIndex + 1) + " of " + (Model.MaxZoomIndex + 1) +
+        "</span><div id='zoom-slider'></div></div>";
+}
+
+@section ControlsSection {
+    <div class="control-section timeline-zooming-control-section">
+        <div class="timeline-scheduler-wrapper">
+
+            <ejs-schedule id="schedule"
+                          width="100%"
+                          height="650px"
+                          cssClass="timeline-zooming-schedule"
+                          zoomLevel="@Model.InitialZoomKey"
+                          headerIndentTemplate="#headerIndentTemplate"
+                          resourceHeaderTemplate="#resourceHeaderTemplate"
+                          actionComplete="onZoomActionComplete"
+                          selectedDate="@Model.SelectedDate">
+                <e-schedule-group byGroupID="false" resources="@Model.ResourceNames"></e-schedule-group>
+                <e-schedule-zoomlevels>
+                    <e-schedule-zoomlevel
+                        key="year-compact"
+                        option="TimelineYear"
+                        orientation="Vertical"
+                        display-name="Year (Compact)">
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="month-compact"
+                        option="TimelineMonth"
+                        display-name="Month (Compact)"
+                        cellWidth="50">
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="month-medium"
+                        option="TimelineMonth"
+                        display-name="Month (Medium)"
+                        cellWidth="80">
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="month-wide"
+                        option="TimelineMonth"
+                        display-name="Month (Wide)"
+                        cellWidth="120">
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="week-compact"
+                        option="TimelineWeek"
+                        display-name="Week 60m (Compact)"
+                        cellWidth="50">
+                        <e-schedule-view-timescale
+                            enable="true"
+                            interval="60">
+                        </e-schedule-view-timescale>
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="week-medium"
+                        option="TimelineWeek"
+                        display-name="Week 60m (Medium)"
+                        cellWidth="80">
+                        <e-schedule-view-timescale
+                            enable="true"
+                            interval="60">
+                        </e-schedule-view-timescale>
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="week-wide"
+                        option="TimelineWeek"
+                        display-name="Week 60m (Wide)"
+                        cellWidth="120">
+                        <e-schedule-view-timescale
+                            enable="true"
+                            interval="60">
+                        </e-schedule-view-timescale>
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="day-compact"
+                        option="TimelineDay"
+                        display-name="Day 60m (Compact)"
+                        cellWidth="50">
+                        <e-schedule-view-timescale
+                            enable="true"
+                            interval="60">
+                        </e-schedule-view-timescale>
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="day-medium"
+                        option="TimelineDay"
+                        display-name="Day 60m (Medium)"
+                        cellWidth="80">
+                        <e-schedule-view-timescale
+                            enable="true"
+                            interval="60">
+                        </e-schedule-view-timescale>
+                    </e-schedule-zoomlevel>
+
+                    <e-schedule-zoomlevel
+                        key="day-wide"
+                        option="TimelineDay"
+                        display-name="Day 60m (Wide)"
+                        cellWidth="120">
+                        <e-schedule-view-timescale
+                            enable="true"
+                            interval="60">
+                        </e-schedule-view-timescale>
+                    </e-schedule-zoomlevel>
+                </e-schedule-zoomlevels>
+                <e-schedule-resources>
+                    <e-schedule-resource dataSource="@Model.Owners"
+                                         field="OwnerId"
+                                         title="Staff"
+                                         name="Owners"
+                                         textField="Text"
+                                         idField="Id"
+                                         colorField="Color"
+                                         allowMultiple="false">
+                    </e-schedule-resource>
+                </e-schedule-resources>
+                <e-schedule-eventsettings dataSource="@Model.ZoomEvents"></e-schedule-eventsettings>
+                <e-schedule-toolbaritems>
+                    <e-schedule-toolbaritem name="Previous" align="Left"></e-schedule-toolbaritem>
+                    <e-schedule-toolbaritem name="Next" align="Left"></e-schedule-toolbaritem>
+                    <e-schedule-toolbaritem name="DateRangeText" align="Left"></e-schedule-toolbaritem>
+                    <e-schedule-toolbaritem name="Today" align="Left"></e-schedule-toolbaritem>
+                    <e-schedule-toolbaritem name="Custom"
+                                            type="Input"
+                                            align="Right"
+                                            cssClass="zoom-slider-item"
+                                            template="@zoomToolbarTemplate">
+                    </e-schedule-toolbaritem>
+                </e-schedule-toolbaritems>
+            </ejs-schedule>
+        </div>
+    </div>
+
+    <script id="headerIndentTemplate" type="text/x-template">
+        <div class='resource-header-text'>Staff</div>
+    </script>
+
+    <script id="resourceHeaderTemplate" type="text/x-template">
+        <div class="resource-template">
+            <div class="resource-avatar">
+                ${if(resourceData.ImageSrc)}
+                <img class="resource-image"
+                     src="@Url.Content("~/css/schedule/images/")${resourceData.ImageSrc}.png"
+                     alt="${resourceData.Text}" />
+                ${else}
+                <div class="resource-initial"
+                     style="background:${resourceData.Color};">
+                    ${resourceData.Initial}
+                </div>
+                ${/if}
+            </div>
+
+            <div class="resource-details">
+                <div class="resource-name">
+                    ${resourceData.Text}
+                </div>
+
+                <div class="resource-designation">
+                    ${resourceData.Designation}
+                </div>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/javascript">
+        function getZoomLevels() {
+            var scheduleObj = getScheduleInstance();
+
+            return scheduleObj &&
+                scheduleObj.zoomLevels
+                ? scheduleObj.zoomLevels
+                : [];
+        }
+
+        function getScheduleInstance() {
+            var scheduleElement =
+                document.getElementById('schedule');
+
+            return scheduleElement &&
+                scheduleElement.ej2_instances &&
+                scheduleElement.ej2_instances[0]
+                ? scheduleElement.ej2_instances[0]
+                : null;
+        }
+
+        function getZoomSliderInstance() {
+            var sliderElement =
+                document.getElementById('zoom-slider');
+
+            return sliderElement &&
+                sliderElement.ej2_instances &&
+                sliderElement.ej2_instances[0]
+                ? sliderElement.ej2_instances[0]
+                : null;
+        }
+
+        function initializeZoomSlider() {
+            var sliderElement =
+                document.getElementById('zoom-slider');
+            var scheduleObj =
+                getScheduleInstance();
+
+            if (!sliderElement ||
+                !scheduleObj ||
+                getZoomSliderInstance()) {
+                return;
+            }
+
+            var sliderObj = new ej.inputs.Slider({
+                min: 0,
+                max: @Model.MaxZoomIndex,
+                value: @Model.InitialZoomIndex,
+                step: 1,
+                showButtons: true,
+                enableRtl: scheduleObj.enableRtl,
+                changed: onZoomSliderChanged
+            });
+
+            sliderObj.appendTo(sliderElement);
+        }
+
+        function getZoomIndexByKey(key) {
+            var zoomLevels = getZoomLevels();
+
+            for (var index = 0; index < zoomLevels.length; index++) {
+                var presetKey =
+                    zoomLevels[index].key !== undefined
+                        ? zoomLevels[index].key
+                        : zoomLevels[index].Key;
+
+                if (presetKey === key) {
+                    return index;
+                }
+            }
+
+            return -1;
+        }
+
+        function getPresetKey(preset) {
+            if (!preset) {
+                return null;
+            }
+
+            return preset.key !== undefined
+                ? preset.key
+                : preset.Key;
+        }
+
+        function updateZoomLabel(activeIndex) {
+            var zoomLabel =
+                document.getElementById('zoom-level-label');
+
+            if (!zoomLabel) {
+                return;
+            }
+
+            zoomLabel.textContent =
+                'Zoom ' +
+                (activeIndex + 1) +
+                ' of ' +
+                getZoomLevels().length;
+        }
+
+        function applyZoomLevel(index) {
+            index = Number(index);
+
+            var zoomLevels = getZoomLevels();
+
+            if (isNaN(index) ||
+                index < 0 ||
+                index >= zoomLevels.length) {
+                return;
+            }
+
+            var selectedPreset =
+                zoomLevels[index];
+
+            var selectedKey =
+                getPresetKey(selectedPreset);
+
+            var scheduleObj =
+                getScheduleInstance();
+
+            if (!selectedKey ||
+                !scheduleObj ||
+                scheduleObj.zoomLevel === selectedKey) {
+                return;
+            }
+
+            scheduleObj.zoomLevel =
+                selectedKey;
+
+            scheduleObj.dataBind();
+
+            updateZoomLabel(index);
+        }
+
+        function onZoomSliderChanged(args) {
+            applyZoomLevel(args.value);
+        }
+
+        function syncZoomSlider() {
+            var scheduleObj =
+                getScheduleInstance();
+
+            if (!scheduleObj) {
+                return;
+            }
+
+            var activeIndex =
+                getZoomIndexByKey(scheduleObj.zoomLevel);
+
+            if (activeIndex < 0) {
+                activeIndex = 0;
+            }
+
+            var sliderObj =
+                getZoomSliderInstance();
+
+            if (sliderObj &&
+                Number(sliderObj.value) !== activeIndex) {
+
+                sliderObj.value = activeIndex;
+                sliderObj.dataBind();
+            }
+
+            updateZoomLabel(activeIndex);
+        }
+
+        function refreshZoomSlider() {
+            initializeZoomSlider();
+
+            var sliderObj =
+                getZoomSliderInstance();
+
+            if (sliderObj &&
+                !sliderObj.isDestroyed) {
+                sliderObj.refresh();
+            }
+        }
+
+        function onZoomActionComplete(args) {
+            if (args.requestType === 'zoomChange' ||
+                args.requestType === 'zoomTo') {
+                syncZoomSlider();
+                return;
+            }
+
+            if (args.requestType === 'toolBarItemRendered' ||
+                args.requestType === 'viewNavigate' ||
+                args.requestType === 'dateNavigate') {
+                refreshZoomSlider();
+                syncZoomSlider();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var scheduleObj =
+                getScheduleInstance();
+
+            if (scheduleObj) {
+                updateZoomLabel(
+                    getZoomIndexByKey(scheduleObj.zoomLevel)
+                );
+            }
+        });
+    </script>
+
+    <style>
+        .timeline-zooming-control-section .timeline-scheduler-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .timeline-zooming-schedule
+        .e-toolbar-item.zoom-slider-item {
+            min-width: 300px;
+        }
+
+        .timeline-zooming-schedule
+        .e-toolbar-item.zoom-slider-item
+        .e-tbar-btn {
+            width: 100%;
+            height: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .timeline-zooming-schedule
+        .e-toolbar-item.zoom-slider-item
+        .e-tbar-btn:hover,
+        .timeline-zooming-schedule
+        .e-toolbar-item.zoom-slider-item
+        .e-tbar-btn:focus {
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .timeline-zooming-schedule
+        .e-toolbar-item.zoom-slider-item
+        .e-tbar-btn-text {
+            width: 100%;
+        }
+
+        .timeline-zooming-schedule
+        .zoom-toolbar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 280px;
+            padding: 0 8px;
+            box-sizing: border-box;
+        }
+
+        .timeline-zooming-schedule
+        .zoom-level-label {
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .timeline-zooming-schedule
+        .zoom-toolbar-wrapper > .e-slider-container {
+            flex: 1 1 auto;
+            width: 200px;
+            min-width: 200px;
+            margin: 0;
+        }
+
+        .timeline-zooming-schedule
+        .zoom-toolbar-wrapper
+        #zoom-slider.e-slider {
+            width: 100%;
+        }
+
+        .timeline-zooming-control-section .timeline-zooming-schedule.e-schedule
+        .e-timeline-year-view
+        .e-appointment
+        .e-time {
+            display: none;
+        }
+
+        .timeline-zooming-control-section .resource-header-text {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px;
+        }
+
+        .timeline-zooming-control-section .resource-template {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+        }
+
+        .timeline-zooming-control-section .resource-avatar,
+        .timeline-zooming-control-section .resource-image,
+        .timeline-zooming-control-section .resource-initial {
+            width: 32px;
+            height: 32px;
+        }
+
+        .timeline-zooming-control-section .resource-image {
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .timeline-zooming-control-section .resource-initial {
+            border-radius: 50%;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .timeline-zooming-control-section .resource-template {
+            gap: 10px;
+        }
+
+        .timeline-zooming-control-section .resource-details {
+            overflow: hidden;
+        }
+
+        .timeline-zooming-control-section .resource-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .timeline-zooming-control-section .resource-designation {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        @@media screen and (max-width: 900px) {
+            .timeline-zooming-schedule
+            .e-toolbar-item.zoom-slider-item {
+                min-width: 250px;
+            }
+
+            .timeline-zooming-schedule
+            .zoom-toolbar-wrapper {
+                min-width: 230px;
+            }
+
+            .timeline-zooming-schedule
+            .zoom-toolbar-wrapper > .e-slider-container {
+                width: 150px;
+                min-width: 150px;
+            }
+        }
+    </style>
+}
+
+@*custom code start*@
+@section Meta {
+    <meta name="description" content="This example demonstrates switching between ten zoom presets in the timeline views using a Slider in the Scheduler toolbar, with Ctrl + mouse wheel support." />
+}
+@*custom code end*@
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>
+            This demo showcases the ASP.NET Core Scheduler with the built-in timeline zooming
+            feature. Drag the Syncfusion Slider on the right side of the toolbar to switch between
+            ten predefined zoom presets - from a year-long Timeline view down to a one-day view -
+            and inspect the project allocation of each team member at the desired level of detail.
+        </p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>
+            In this sample, the Scheduler is grouped by the <code>Owners</code> resource so the
+            appointments of each team member are rendered in their own row. The Scheduler is
+            configured with ten zoom presets through the <code>zoomLevels</code> property:
+            <code>Timeline Year</code> - Vertical,
+            <code>Timeline Month</code> (Compact, Medium, Wide),
+            <code>Timeline Week</code> 60m (Compact, Medium, Wide), and
+            <code>Timeline Day</code> 60m (Compact, Medium, Wide). A custom toolbar entry of
+            type <code>Input</code> hosts a Syncfusion <code>Slider</code> that drives the active
+            preset by updating the <code>zoomLevel</code> property. The
+            <code>Zoom X of 10</code> label inside the toolbar stays in sync with the selected
+            preset.
+        </p>
+
+        <p>
+            The <code>resourceHeaderTemplate</code> renders a circular avatar for each resource
+            - a real photo when one is available, otherwise a colored circle with the resource
+            initial - along with the resource name and designation. The
+            <code>headerIndentTemplate</code> shows the <code>Staff</code> label above the
+            resource column. In the <code>Timeline Year</code> preset, the appointment subject is
+            sized to <code>12px</code> and the appointment time text is hidden so the
+            year-long view remains compact and readable.
+        </p>
+
+        <p>
+            Looking for the full ASP.NET Core Scheduler component overview, features, pricing, and
+            documentation? Visit our
+            <a href="https://www.syncfusion.com/scheduler-sdk/aspnet-core-scheduler" target="_blank"
+               rel="noopener noreferrer">
+                ASP.NET Core Scheduler
+            </a>
+            page.
+        </p>
+    </div>
+}
+
+@section Title {
+    <title>ASP.NET Core Scheduler Timeline Zooming Example - Syncfusion Demos </title>
+}
+
+@section Header {
+    <h1 class='sb-sample-text'>Example of Timeline Zooming in ASP.NET Core Scheduler Control</h1>
+}

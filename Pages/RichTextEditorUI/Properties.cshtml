@@ -1,0 +1,164 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.RichTextEditorUI.PropertiesModel
+
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    <div class="col-lg-8 control-section">
+        <ejs-richtexteditorui id="editor" value="@Model.Value" valueFormat="Html" fullScreenMode="FullView" enablePersistence="true" saveInterval="100" change="onChange" created="onCreated" extensions="@Model.Extensions">
+            <e-richtexteditorui-toolbarsettings items="@Model.ToolbarItems"></e-richtexteditorui-toolbarsettings>
+        </ejs-richtexteditorui>
+
+        <div id="value-format-output-panel" class="e-rte-api-methods">
+            <h4>Value Format Result</h4>
+            <pre id="value-format-output" aria-live="polite"></pre>
+        </div>
+    </div>
+
+    <div class="col-lg-4 property-section">
+        <div id="property" title="Properties" class="editor-properties">
+            <div class="form-group">
+                <label class="form-label">Value Format</label>
+                <ejs-dropdownlist id="valueFormat" dataSource="@Model.ValueFormatData" value="@("html")" popupHeight="150px" floatLabelType="Auto" change="onValueFormatChange">
+                    <e-dropdownlist-fields text="text" value="value"></e-dropdownlist-fields>
+                </ejs-dropdownlist>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Full Screen Mode</label>
+                <ejs-dropdownlist id="fullScreenMode" dataSource="@Model.FullScreenModeData" value="@("fullView")" popupHeight="150px" floatLabelType="Auto" change="onFullScreenModeChange">
+                    <e-dropdownlist-fields text="text" value="value"></e-dropdownlist-fields>
+                </ejs-dropdownlist>
+            </div>
+            <div class="form-group">
+                <ejs-checkbox id="enabled" checked="true" label="Enabled" change="onEnabledChange"></ejs-checkbox>
+            </div>
+            <div class="form-group">
+                <ejs-checkbox id="readOnly" checked="false" label="ReadOnly" change="onReadOnlyChange"></ejs-checkbox>
+            </div>
+            <div class="form-group">
+                <ejs-checkbox id="enableRTL" checked="false" label="Enable RTL" change="onEnableRtlChange"></ejs-checkbox>
+            </div>
+            <div class="form-group">
+                <ejs-checkbox id="enablePersistence" checked="true" label="Enable Persistence" change="onEnablePersistenceChange"></ejs-checkbox>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .editor-properties div {
+            padding-left: 0px;
+        }
+        #value-format-output-panel {
+            margin-top: 16px;
+        }
+        #value-format-output-panel h4 {
+            margin: 0 0 8px 0;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        #value-format-output {
+            margin: 0;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.5;
+            min-height: 200px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-sizing: border-box;
+            background: transparent;
+        }
+    </style>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the properties of the ASP.NET Core Modern Rich Text Editor control. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates the properties of the Rich Text Editor UI component.</p>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        function getEditor() {
+            return document.getElementById('editor').ej2_instances[0];
+        }
+
+        function log(value) {
+            var text;
+
+            if (value === undefined || value === null) {
+                text = String(value);
+            } else if (typeof value === 'string') {
+                text = value;
+            } else {
+                text = JSON.stringify(value, null, 2);
+            }
+
+            document.getElementById('value-format-output').textContent = text;
+        }
+
+        function onCreated() {
+            log(getEditor().value);
+        }
+
+        function onChange() {
+            log(getEditor().value);
+        }
+
+        function onValueFormatChange(args) {
+            var editor = getEditor();
+            var currentValue = editor.value;
+            editor.valueFormat = args.value;
+            editor.value = currentValue;
+            editor.dataBind();
+            log(editor.value);
+        }
+
+        function onFullScreenModeChange(args) {
+            var editor = getEditor();
+            editor.fullScreenMode = args.value;
+            editor.dataBind();
+        }
+
+        function onEnabledChange(args) {
+            getEditor().enabled = args.checked;
+        }
+
+        function onReadOnlyChange(args) {
+            getEditor().readOnly = args.checked;
+        }
+
+        function onEnableRtlChange(args) {
+            getEditor().enableRtl = args.checked;
+        }
+
+        function onEnablePersistenceChange(args) {
+            var editor = getEditor();
+            editor.enablePersistence = args.checked;
+            editor.dataBind();
+        }
+    </script>
+}
+
+@section Description {
+    <div id="description">
+        <p>The Rich Text Editor UI component demonstrates the following properties and APIs:</p>
+        <ul>
+            <li><code>valueFormat</code> - Set the content format (HTML, JSON or Markdown). Choose from the dropdown to convert content format.</li>
+            <li><code>fullScreenMode</code> - Configures the Full Screen experience. Select <code>FullView</code> to use the full viewport width or <code>Document</code> to display content in a centered document layout. Changes can be applied dynamically at runtime.</li>
+            <li><code>value</code> - Get or set the editor's content programmatically. Updates when the value format changes.</li>
+            <li><code>enabled</code> - Enable or disable the RTE component. Checked by default.</li>
+            <li><code>readOnly</code> - Set the RTE component as read-only, preventing user input.</li>
+            <li><code>enableRtl</code> - Enable right-to-left direction for the RTE component.</li>
+            <li><code>enablePersistence</code> - Enable persistence for maintaining the state of the RTE component.</li>
+            <li><code>saveInterval</code> - Sets the interval, in milliseconds, at which the editor state is saved when persistence is enabled.</li>
+        </ul>
+    </div>
+}

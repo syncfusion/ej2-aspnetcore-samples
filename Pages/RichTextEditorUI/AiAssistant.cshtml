@@ -1,0 +1,45 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.RichTextEditorUI.AiAssistantModel
+
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="sample-container">
+            <div class="default-section">
+                <ejs-richtexteditorui id="editor" value="@Model.Content" valueFormat="Html" extensions="@Model.Extensions">
+                    <e-richtexteditorui-toolbarsettings items="@Model.ToolbarItems"></e-richtexteditorui-toolbarsettings>
+                    <e-richtexteditorui-aiassistsettings enableHistory="true" promptPlaceholder="Ask AI anything..." promptSuggestions="@Model.PromptSuggestions" skills="@Model.Skills" connectors="@Model.Connectors" allowCustomConnectors="true"></e-richtexteditorui-aiassistsettings>
+                </ejs-richtexteditorui>
+            </div>
+        </div>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the AI Assistant in ASP.NET Core Modern Rich Text Editor control. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample shows how to add an AI Assistant to the Modern Rich Text Editor. Chat with AI, run AI commands on the document or on selected text, and insert or replace content with the response.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>The editor is created with the <code>Basic</code> extension and the AI Assistant toolbar items. The following configurations are used:</p>
+        <ul>
+            <li><code>extensions</code> - Loads the extensions required by the editor and its AI Assistant toolbar items.</li>
+            <li><code>e-richtexteditorui-toolbarsettings</code> - Adds <code>AIQuickActions</code> and <code>AIAssist</code> to the toolbar items.</li>
+            <li><code>e-richtexteditorui-aiassistsettings</code> - Configures <code>enableHistory</code>, <code>promptPlaceholder</code>, <code>promptSuggestions</code>, <code>skills</code>, <code>connectors</code> and <code>allowCustomConnectors</code> for the AI Assistant.</li>
+            <li><code>value</code> and <code>valueFormat</code> - Set the initial HTML content of the editor from the server model.</li>
+        </ul>
+        <p>
+            Use the buttons under a response to insert it into the document or replace the selected content. The <code>beforeAIContentInsert</code> event can change or cancel the content. The <code>beforeAIPromptSend</code> and <code>aiResponseError</code> events report prompts and failures.
+        </p>
+        <p>
+            The AI provider that streams responses is not configured in this ASP.NET Core sample. Add a provider on the server side to connect the AI Assistant to your own AI backend, and keep API keys on your server.
+        </p>
+    </div>
+}

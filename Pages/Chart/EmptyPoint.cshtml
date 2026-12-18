@@ -1,0 +1,240 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Chart.EmptyPointModel
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    <div class="col-lg-8 control-section">
+        <ejs-chart id="container" title="Tokyo 2020 Olympic medal table" subTitle="Total medals won by leading nations, including records with a missing country name or medal count." width="100%"
+                   load="load" axisLabelRender="axisLabelRender" tooltipRender="tooltipRender">
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" edgeLabelPlacement="@Syncfusion.EJ2.Charts.EdgeLabelPlacement.Shift">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="Total medals" minimum="0" maximum="120" interval="20">
+                <e-linestyle width="0"></e-linestyle>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryyaxis>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-chart-legendsettings visible="false"></e-chart-legendsettings>
+            <e-chart-tooltipsettings enable="true" header="${point.x}" format="Total medals: <b>${point.y}</b>"></e-chart-tooltipsettings>
+            <e-series-collection>
+                <e-series dataSource="@Model.Records" xName="Country" yName="Medals" name="Total medals" width="2.5"
+                          type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
+                    <e-series-marker visible="false" width="7" height="7" isFilled="true">
+                        <e-series-datalabel visible="true" position="@Syncfusion.EJ2.Charts.LabelPosition.Outer"></e-series-datalabel>
+                    </e-series-marker>
+                    <e-series-emptypointsettings fill="#EF4444" mode="@Syncfusion.EJ2.Charts.EmptyPointMode.Gap"
+                                                 x-value-mode="@Syncfusion.EJ2.Charts.EmptyXValueMode.Show"
+                                                 x-value-text="@Model.DefaultXValueText"></e-series-emptypointsettings>
+                </e-series>
+            </e-series-collection>
+        </ejs-chart>
+    </div>
+    <div class="col-lg-4 property-section">
+        <table id="property" title="Properties" style="width: 100%">
+            <tbody>
+                <tr style="height: 50px">
+                    <td style="width: 50%"><div>Series Type</div></td>
+                    <td style="width: 50%;">
+                        <div>
+                            <ejs-dropdownlist id="SelectSeriesType" dataSource="@Model.SeriesTypes" index="0" change="seriesChange" popupHeight="220px"></ejs-dropdownlist>
+                        </div>
+                    </td>
+                </tr>
+                <tr style="height: 50px">
+                    <td style="width: 50%"><div>Missing Y Values</div></td>
+                    <td style="width: 50%;">
+                        <div>
+                            <ejs-dropdownlist id="emptypointmode" dataSource="@Model.YModes" index="0" change="modeChange" popupHeight="220px"></ejs-dropdownlist>
+                        </div>
+                    </td>
+                </tr>
+                <tr style="height: 50px">
+                    <td style="width: 50%"><div>Missing X Values</div></td>
+                    <td style="width: 50%;">
+                        <div>
+                            <ejs-dropdownlist id="xvaluemode" dataSource="@Model.XModes" index="2" change="xModeChange" popupHeight="220px"></ejs-dropdownlist>
+                        </div>
+                    </td>
+                </tr>
+                <tr style="height: 50px">
+                    <td style="width: 50%"><div>Label for missing X</div></td>
+                    <td style="width: 50%;">
+                        <div>
+                            <ejs-textbox id="xvaluetext" value="@Model.DefaultXValueText" placeholder="Enter label text" change="xTextChange"></ejs-textbox>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+<style>
+.ep-callout { margin: 8px 24px 20px; padding-top: 14px; border-top: 1px solid var(--ep-line, #e5e7eb); }
+.ep-callout-title { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ep-muted, #6b7280); margin-bottom: 10px; }
+.ep-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.ep-pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 12px; font-size: 13px; background: var(--ep-tint, #fdecef); color: var(--ep-accent, #d81b60); }
+.ep-pill code { font-family: ui-monospace, Consolas, monospace; color: inherit; background: transparent; padding: 0; }
+.ep-pill b { color: var(--ep-text, #111827); }
+    #control-container {
+        padding: 0px !important;
+    }
+</style>
+<script src="~/scripts/chart/theme-color.js"></script>
+<script>
+/**
+ * Theme-aware colours for the sample. Resolved from the active chart theme inside the chart's load event,
+ * so the series, labels, tooltip and axes follow every theme switch (light, dark and high contrast).
+ */
+var emptyPointAccent = '#D81B60';
+
+var getEmptyPointPalette = function (theme) {
+    var name = (theme || '').toLowerCase();
+    var contrast = name.indexOf('contrast') > -1;
+    var dark = contrast || name.indexOf('dark') > -1;
+    // [series light, series dark, empty-point light, empty-point dark, missing label light, missing label dark]
+    var accents = {
+        material3: ['#6200EE', '#BB86FC', '#FF9800', '#FFB74D', '#D81B60', '#FF5C8D'],
+        tailwind: ['#4F46E5', '#818CF8', '#F59E0B', '#FCD34D', '#E11D48', '#FB7185'],
+        fluent2: ['#7C3AED', '#A78BFA', '#0EA5A4', '#2DD4BF', '#D13438', '#FF6B6B'],
+        bootstrap5: ['#FD7E14', '#FFA94D', '#6F42C1', '#B197FC', '#DC3545', '#FF6B7A'],
+        highcontrast: ['#00E5FF', '#00E5FF', '#FFEA00', '#FFEA00', '#FF4081', '#FF4081']
+    };
+    var key = contrast ? 'highcontrast' : ['tailwind', 'fluent2', 'bootstrap5'].filter(function (k) { return name.indexOf(k) === 0; })[0] || 'material3';
+    var c = accents[key];
+    var i = dark ? 1 : 0;
+    return {
+        series: c[i], empty: c[2 + i], accent: c[4 + i],
+        text: contrast ? '#FFFFFF' : dark ? '#F3F4F6' : '#1F2937', muted: contrast ? '#FFFFFF' : dark ? '#9CA3AF' : '#6B7280',
+        grid: contrast ? '#6B7280' : dark ? '#374151' : '#E5E7EB',
+        tipFill: contrast ? '#FFFFFF' : dark ? '#F9FAFB' : '#111827', tipText: contrast || dark ? '#111827' : '#FFFFFF'
+    };
+};
+
+var applyEmptyPointTheme = function (chart) {
+    var p = getEmptyPointPalette(chart.theme);
+    var label = { color: p.muted, fontFamily: 'inherit', size: '12px' };
+    emptyPointAccent = p.accent;
+    chart.background = 'transparent';
+    chart.titleStyle = { color: p.text, fontWeight: '600', size: '16px', fontFamily: 'inherit' };
+    chart.subTitleStyle = { color: p.muted, size: '12px', fontFamily: 'inherit' };
+    chart.chartArea.border.width = 0;
+    chart.primaryXAxis.labelStyle = label;
+    chart.primaryXAxis.lineStyle = { width: 1, color: p.grid };
+    chart.primaryYAxis.labelStyle = label;
+    chart.primaryYAxis.titleStyle = { color: p.muted, fontWeight: '500', size: '12px', fontFamily: 'inherit' };
+    chart.primaryYAxis.majorGridLines = { width: 1, color: p.grid, dashArray: '3,3' };
+    chart.tooltip.fill = p.tipFill;
+    chart.tooltip.border = { width: 0 };
+    chart.tooltip.textStyle = { color: p.tipText, size: '12px', fontFamily: 'inherit' };
+    chart.tooltip.headerTextStyle = { color: p.tipText, fontWeight: '600', size: '12px', fontFamily: 'inherit' };
+    var series = chart.series[0];
+    series.fill = p.series;
+    series.emptyPointSettings.fill = p.empty;
+    series.emptyPointSettings.border = { width: 2, color: p.empty };
+    var callout = document.getElementById('empty-point-callout');
+    if (callout) {
+        callout.style.setProperty('--ep-accent', p.accent);
+        callout.style.setProperty('--ep-tint', p.accent + '26');
+        callout.style.setProperty('--ep-text', p.text);
+        callout.style.setProperty('--ep-muted', p.muted);
+        callout.style.setProperty('--ep-line', p.grid);
+    }
+};
+
+// Adds the original record values to the tooltip and flags the missing X or Y field.
+var describeValue = function (value) { return value === null ? 'null' : value === undefined ? 'undefined' : value === '' ? '"" (empty string)' : String(value); };
+var describeMissingPoint = function (args) {
+    var raw = args.data && args.data.rawData;
+    if (!raw) { return; }
+    var missingX = raw.Country === null || raw.Country === undefined || raw.Country === '';
+    var missingY = raw.Medals === null || raw.Medals === undefined;
+    if (missingX) { args.headerText = args.headerText + ' (X = ' + describeValue(raw.Country) + ')'; }
+    args.text = 'Total medals: <b>' + describeValue(raw.Medals) + '</b>' + (missingY ? ' (missing Y)' : '');
+};
+
+// Highlights only the label of the record whose X value is missing (the xValueText replacement) on the category axis.
+var highlightMissingXLabel = function (args) {
+    var settings = args.axis.series[0].emptyPointSettings;
+    if (args.axis.name === 'primaryXAxis' && settings.xValueMode === 'Show' && settings.xValueText && args.text === settings.xValueText) {
+        args.labelStyle.color = emptyPointAccent;
+        args.labelStyle.fontWeight = '700';
+    }
+};
+
+function load(args) {
+    loadChartTheme(args);
+    var series = args.chart.series[0];
+    args.chart.primaryXAxis.labelIntersectAction = ej.base.Browser.isDevice ? 'Rotate45WithTrim' : 'Trim';
+    applyEmptyPointTheme(args.chart);
+}
+function axisLabelRender(args) { highlightMissingXLabel(args); }
+function tooltipRender(args) { describeMissingPoint(args); }
+
+var emptyChart = function () { return document.getElementById('container').ej2_instances[0]; };
+var emptyControl = function (id) { return document.getElementById(id).ej2_instances[0]; };
+
+function seriesChange() {
+    var chart = emptyChart();
+    var type = emptyControl('SelectSeriesType').value;
+    chart.series[0].type = type;
+    chart.series[0].opacity = type === 'Area' ? 0.6 : 1;
+    chart.series[0].marker.visible = type !== 'Column' && type !== 'Bar';
+    chart.series[0].animation.enable = false;
+    chart.refresh();
+}
+function modeChange() {
+    var chart = emptyChart();
+    chart.series[0].emptyPointSettings.mode = emptyControl('emptypointmode').value;
+    chart.series[0].animation.enable = false;
+    chart.refresh();
+}
+function xModeChange() {
+    var chart = emptyChart();
+    var mode = emptyControl('xvaluemode').value;
+    chart.series[0].emptyPointSettings.xValueMode = mode;
+    emptyControl('xvaluetext').enabled = mode === 'Show';
+    chart.series[0].animation.enable = false;
+    chart.refresh();
+}
+function xTextChange(args) {
+    var chart = emptyChart();
+    chart.series[0].emptyPointSettings.xValueText = args.value ? args.value.trim() : '';
+    chart.series[0].animation.enable = false;
+    chart.refresh();
+}
+</script>
+}
+
+@*custom code start*@
+@section Meta {
+    <meta name="description" content="This example demonstrates the Empty Points in ASP.NET Core Chart control. Explore here for more details." />
+}
+@*custom code end*@
+@section ActionDescription {
+    <p>This sample shows how a Chart with a category axis handles missing values. Records whose X value is <code>null</code>, <code>undefined</code> or an empty string, and records whose Y value is <code>null</code> or <code>undefined</code>, are rendered as empty points according to <code>emptyPointSettings</code>.</p>
+}
+@section Description {
+    <div id="description">
+        <p>In this example, the medals won by leading nations at the Tokyo 2020 Olympic Games are plotted on a category axis. One record has no country name (X is <code>null</code>) and another has no medal count (Y is <code>null</code>). Use the property panel to choose how each kind of missing value is handled. The default empty point <code>mode</code> is Gap, and the default <code>xValueMode</code> in this sample is Show.</p>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.Charts.ChartEmptyPointSettings.html#Syncfusion_EJ2_Charts_ChartEmptyPointSettings_Mode" aria-label="emptyPointSettings mode API reference"><code>mode</code></a> controls points with a missing Y value: <code>Gap</code>, <code>Drop</code>, <code>Average</code> or <code>Zero</code>.</li>
+<li><code>xValueMode</code> controls points with a missing X value: <code>Gap</code> keeps a blank category slot and breaks the series, <code>Drop</code> removes the point and its slot, and <code>Show</code> plots the point under the label given in <code>xValueText</code>.</li>
+<li><code>xValueText</code> is the text shown in the axis label, tooltip and data label when <code>xValueMode</code> is <code>Show</code>. Only this label is highlighted on the axis.</li>
+</ul>
+<p><code>xValueMode</code> and <code>xValueText</code> apply only to the Category axis. On Numeric, DateTime and Logarithmic axes, points with a missing X value are always dropped.</p>
+<p><code>Tooltip</code> is enabled in this example. Hover a point, or tap it on touch enabled devices, to see its original values. A missing X or Y field is flagged in the tooltip.</p>
+
+    <p>
+        More information on the empty points can be found in this
+        <a target="_blank" href="https://ej2.syncfusion.com/aspnetcore/documentation/chart/working-with-data#empty-points" aria-label="Navigate to the documentation for Empty points in ASP.NET Core Chart control">documentation section</a>.
+    </p>
+    </div>
+}
+@section Title {
+    <title>ASP.NET Core Chart Empty Points Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Example of Empty Points in ASP.NET Core Chart Control</h1>
+}

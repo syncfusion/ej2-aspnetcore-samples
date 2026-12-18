@@ -1,0 +1,945 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Ribbon.OverflowPriorityModel
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.Navigations
+@using Syncfusion.EJ2.Ribbon
+
+@section ControlsSection{
+    <div class="col-lg-12 control-section default-ribbon-section">
+        <div id="ribbonContainer" class="overflow-priority-ribbon-container">
+            <header class="title-bar" aria-label="Document header">
+                <div class="title-left">
+                    <span class="app-badge" aria-label="Word">W</span>
+                    <div class="document-meta">
+                        <span class="doc-name">Document</span>
+                        <span class="save-status"><span class="save-dot"></span>Saved</span>
+                    </div>
+                </div>
+                <div class="title-actions">
+                    <button class="header-icon-button" type="button" aria-label="Comments" title="Comments">
+                        <span class="action-icon comments-icon" aria-hidden="true"></span>
+                    </button>
+                    <button class="share-button" type="button">Share</button>
+                    <button class="profile-button" type="button" aria-label="Account" title="Account">
+                        <span class="profile-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </header>
+            <div class="resize-title">
+                <div class="resize-control">
+                    <span class="resize-label">Resize Ribbon</span>
+                    <div id="ribbonSlider">
+                        <ejs-slider id="slider" created="OnCreated" change="OnChange"></ejs-slider>
+                    </div>
+                </div>
+            </div>
+                <ejs-ribbon id="ribbon-overflow-priority" activeLayout=Simplified created="OnRibbonCreated" launcherIconClick="function(args){launcherIconClick(args)}" cssClass="ribbon-overflow-priority">
+                    <e-ribbon-filemenusettings text="File" visible="true" menuItems=Model.fileOptions select="function(args){selectMenuItem(args)}"></e-ribbon-filemenusettings>
+                    <e-ribbon-tabs>
+                        <e-ribbon-tab header="Home">
+                            <e-ribbon-groups>
+                                <e-ribbon-group header="Undo" id="history" groupIconCss="e-icons e-undo" isCollapsible=false enableGroupOverflow=false overflowHeader="Undo">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item id="undo-classic" type="Button" allowedSizes=Small displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Classic overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Undo", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings content="Undo" iconCss="e-icons e-undo" clicked="function(){updateContent('Undo')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item id="undo-simplified" type="SplitButton" displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Simplified | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Undo", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-splitButtonSettings content="Undo" iconCss="e-icons e-undo" items=Model.undoOptions select="function(args){updateContent(args.item.text)}" click="function(){updateContent('Undo')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item id="redo-classic" type="Button" allowedSizes=Small displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Classic overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Redo", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings content="Redo" iconCss="e-icons e-redo" clicked="function(){updateContent('Redo')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Clipboard" id="clipboard" groupIconCss="e-icons e-paste" showLauncherIcon=true enableGroupOverflow=true overflowHeader="Clipboard">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item disabled=true id="pastebtn" type="SplitButton" allowedSizes=Large overflowPriority=Low ribbonTooltipSettings='@(new { title = "Paste", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-splitButtonSettings iconCss="e-icons e-paste" content="Paste" items=Model.pasteOptions select="function(args){updateContent('Paste -> ' + args.item.text)}" click="function(){updateContent('Paste')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" allowedSizes=@(Syncfusion.EJ2.Ribbon.RibbonItemSize.Small | Syncfusion.EJ2.Ribbon.RibbonItemSize.Medium) overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Cut", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-cut" content="Cut" clicked="function(){updateContent('Cut');enablePaste();}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=@(Syncfusion.EJ2.Ribbon.RibbonItemSize.Small | Syncfusion.EJ2.Ribbon.RibbonItemSize.Medium) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Copy", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-copy" content="Copy" clicked="function(){updateContent('Copy');enablePaste();}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=@(Syncfusion.EJ2.Ribbon.RibbonItemSize.Small | Syncfusion.EJ2.Ribbon.RibbonItemSize.Medium) overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Format Painter", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-format-painter" content="Format Painter" clicked="function(){updateContent('Format Painter')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group id="font" header="Font" orientation=Row enableGroupOverflow=true overflowHeader="More Font Options" isCollapsible=true groupIconCss="e-icons e-bold" cssClass="font-group">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="ComboBox" overflowPriority=Low ribbonTooltipSettings='@(new { title = "Font Style", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-comboboxsettings dataSource=Model.fontStyle label="Font Style" index=2 allowFiltering=true width="115px" popupWidth="150px" change="function(args){ if (args.itemData) { updateContent('Font Style -> ' + args.itemData.text)}}"></e-ribbon-comboboxsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="ComboBox" overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Font Size", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-comboboxsettings dataSource=Model.fontSize label="Font Size" index=4 allowFiltering=true width="65px" popupWidth= "85px" change="function(args){ if (args.itemData) { updateContent('Font Size -> ' + args.itemData.text)}}"></e-ribbon-comboboxsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Grow Font", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings content="Grow Font" iconCss="e-icons e-arrow-up" clicked="function(){updateContent('Grow Font')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Shrink Font", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings content="Shrink Font" iconCss="e-icons e-arrow-down" clicked="function(){updateContent('Shrink Font')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Low ribbonTooltipSettings='@(new { title = "Clear All Formatting", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-buttonsettings content="Clear All Formatting" iconCss="e-icons e-clear-format" clicked="function(){updateContent('Clear All Formatting')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" allowedSizes=Small overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Bold", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings content="Bold" iconCss="e-icons e-bold" isToggle=true clicked="function(){updateContent('Bold')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Italic", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings content="Italic" iconCss="e-icons e-italic" isToggle=true clicked="function(){updateContent('Italic')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Underline", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings content="Underline" iconCss="e-icons e-underline" isToggle=true clicked="function(){updateContent('Underline')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Strikethrough", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings content="Strikethrough" iconCss="e-icons e-strikethrough" isToggle=true clicked="function(){updateContent('Strikethrough')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Subscript", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings content="Subscript" iconCss="e-icons e-subscript" isToggle=true clicked="function(){updateContent('Subscript')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Superscript", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings content="Superscript" iconCss="e-icons e-superscript" isToggle=true clicked="function(){updateContent('Superscript')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+
+                                                <e-ribbon-item type="DropDown" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Change Case", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-dropdownsettings content="Change Case" iconCss="e-icons e-change-case" items=Model.changeCaseOptions select="function(args){updateContent('Change Case -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+
+                                                <e-ribbon-item type="ColorPicker" allowedSizes=Small overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Text Highlight Color", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-colorpickersettings label="Text Highlight Color" value="#ffff00" change="function(args){updateContent(args.currentValue.hex + ' highlight color')}"></e-ribbon-colorpickersettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Paragraph" id="paragraph" groupIconCss="e-icons e-align-center" orientation=Row enableGroupOverflow=true isCollapsible=true overflowHeader="More Paragraph Options">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="SplitButton" allowedSizes=Small overflowPriority=High ribbonTooltipSettings='@(new { title = "Bullets", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-splitButtonSettings content="Bullets" iconCss="e-icons e-list-unordered" items=Model.bulletOptions select="function(args){updateContent('Bullets -> ' + args.item.text)}" click="function(){updateContent('Bullets')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="SplitButton" allowedSizes=Small overflowPriority=High ribbonTooltipSettings='@(new { title = "Numbering", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-splitButtonSettings content="Numbering" iconCss="e-icons e-list-ordered" items=Model.numberingOptions select="function(args){updateContent('Numbering -> ' + args.item.text)}" click="function(){updateContent('Numbering')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Multilevel List", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings content="Multilevel List" iconCss="e-icons e-number-formatting" clicked="function(){updateContent('Multilevel List')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Checklist", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings content="Checklist" iconCss="e-icons e-checklist" clicked="function(){updateContent('Checklist')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+
+                                                <e-ribbon-item type="Button" allowedSizes=Small overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Decrease Indent", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-decrease-indent" content="Decrease Indent" clicked="function(){updateContent('Decrease Indent')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small overflowPriority=High ribbonTooltipSettings='@(new { title = "Increase Indent", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-increase-indent" content="Increase Indent" clicked="function(){updateContent('Increase Indent')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Paragraph Mark", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-paragraph" content="Show/Hide ¶" clicked="function(){updateContent('Paragraph Mark')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="ColorPicker" allowedSizes=Small overflowPriority=High ribbonTooltipSettings='@(new { title = "Paragraph Shading", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-colorpickersettings label="Paragraph Shading" value="#00b0f0" change="function(args){updateContent(args.currentValue.hex + ' paragraph shading')}"></e-ribbon-colorpickersettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Overflow overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Paragraph Options", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings content="Paragraph Options" iconCss="e-icons e-paragraph" clicked="function(){updateContent('Paragraph Options')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                         <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                   <e-ribbon-item type="GroupButton" allowedSizes=Small overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Alignment", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-groupbuttonsettings selection=Single header="Alignment" items=Model.groupButtonSingle></e-ribbon-groupbuttonsettings>
+                                                </e-ribbon-item>
+                                                   <e-ribbon-item type="DropDown" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Line Spacing", content = "overflowPriority: Medium" })'>
+                                                       <e-ribbon-dropdownsettings content="Line Spacing" iconCss="e-icons e-line-spacing" items=Model.lineSpacingOptions select="function(args){updateContent('Line Spacing -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                   </e-ribbon-item>
+                                                   <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Low ribbonTooltipSettings='@(new { title = "Left-to-Right Text Direction", content = "overflowPriority: Low" })'>
+                                                       <e-ribbon-buttonsettings content="Left-to-Right Text Direction" iconCss="e-icons e-increase-indent" clicked="function(){updateContent('Left-to-Right Text Direction')}"></e-ribbon-buttonsettings>
+                                                   </e-ribbon-item>
+                                                   <e-ribbon-item type="Button" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Low ribbonTooltipSettings='@(new { title = "Right-to-Left Text Direction", content = "overflowPriority: Low" })'>
+                                                       <e-ribbon-buttonsettings content="Right-to-Left Text Direction" iconCss="e-icons e-increase-indent-rtl" clicked="function(){updateContent('Right-to-Left Text Direction')}"></e-ribbon-buttonsettings>
+                                                   </e-ribbon-item>
+                                                   <e-ribbon-item type="DropDown" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Special Indent", content = "overflowPriority: Medium" })'>
+                                                       <e-ribbon-dropdownsettings content="Special Indent" iconCss="e-icons e-increase-indent" items=Model.specialIndentOptions select="function(args){updateContent('Special Indent -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                   </e-ribbon-item>
+                                                   <e-ribbon-item type="SplitButton" allowedSizes=Small displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Classic | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=High ribbonTooltipSettings='@(new { title = "Borders", content = "overflowPriority: High" })'>
+                                                       <e-ribbon-splitButtonSettings content="Borders" iconCss="e-icons e-border-all" items=Model.borderOptions select="function(args){updateContent('Borders -> ' + args.item.text)}" click="function(){updateContent('Borders')}"></e-ribbon-splitButtonSettings>
+                                                   </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Styles" id="styles" keyTip="L" groupIconCss="e-icons e-style" enableGroupOverflow=false overflowHeader="Styles" orientation=Row>
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item id="ribbon-overflow-priority-style-gallery" type="Gallery" overflowPriority=High ribbonTooltipSettings='@(new { title = "Styles", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-gallerysettings itemCount=3 popupWidth="260px" popupHeight="224px" select="function(args){updateContent('Style -> ' + args.currentItem.content)}">
+                                                        <e-ribbon-gallery-groups>
+                                                            <e-ribbon-gallery-group header="Styles">
+                                                                <e-ribbon-gallery-items>
+                                                                    <e-ribbon-gallery-item content="Normal"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="No Spacing"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="Heading 1"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="Heading 2"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="Heading 3"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="Title"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="Subtitle"></e-ribbon-gallery-item>
+                                                                    <e-ribbon-gallery-item content="Quote"></e-ribbon-gallery-item>
+                                                                </e-ribbon-gallery-items>
+                                                            </e-ribbon-gallery-group>
+                                                        </e-ribbon-gallery-groups>
+                                                    </e-ribbon-gallerysettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Editing" groupIconCss="e-icons e-edit" id="editing" orientation=Column>
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="DropDown" allowedSizes=Medium displayOptions=@(Syncfusion.EJ2.Ribbon.DisplayMode.Simplified | Syncfusion.EJ2.Ribbon.DisplayMode.Overflow) overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Find", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-search" content="Find" items=Model.editingFindOptions select="function(args){updateContent(args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="SplitButton" allowedSizes=Medium displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Classic overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Find", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-splitButtonSettings iconCss="e-icons e-search" content="Find" items=Model.findOptions select="function(args){updateContent('Find -> ' + args.item.text)}" click="function(){updateContent('Find')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" allowedSizes=Medium displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Classic overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Replace", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-replace" content="Replace" clicked="function(){updateContent('Replace')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="SplitButton" allowedSizes=Medium displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Classic overflowPriority=Low ribbonTooltipSettings='@(new { title = "Select", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-splitButtonSettings iconCss="e-icons e-mouse-pointer" content="Select" items=Model.selectOptions select="function(args){updateContent('Select -> ' + args.item.text)}" click="function(){updateContent('Select')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Voice" isCollapsible=false groupIconCss="e-icons e-microphone">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="SplitButton" allowedSizes=Large overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Dictate", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-splitButtonSettings iconCss="e-icons e-microphone" content="Dictate" items=Model.dictateOptions select="function(args){updateContent('Dictate -> ' + args.item.text)}" click="function(){updateContent('Dictate')}"></e-ribbon-splitButtonSettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Proofing" isCollapsible=false groupIconCss="e-icons e-edit" enableGroupOverflow=false overflowHeader="Proofing">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" allowedSizes=Large overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Editor", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings content="Editor" iconCss="e-icons e-edit" clicked="function(){updateContent('Editor')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Add-ins" isCollapsible=false groupIconCss="e-icons e-grid-view" enableGroupOverflow=false overflowHeader="Add-ins">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="DropDown" allowedSizes=Large overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Add-ins", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-dropdownsettings content="Add-ins" iconCss="e-icons e-grid-view" items='@(new List<MenuItem>() { new MenuItem { Text = "Get Add-ins" }, new MenuItem { Text = "My Add-ins" } })' select="function(args){updateContent('Add-ins -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                            </e-ribbon-groups>
+                        </e-ribbon-tab>
+                        <e-ribbon-tab header="Insert">
+                            <e-ribbon-groups>
+                                <e-ribbon-group header="Tables" isCollapsible="false">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="DropDown" allowedSizes=Large overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Table", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-table" content="Table" items="Model.tableOptions" select="function(args){updateContent('Table -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Illustrations" id="illustration" showLauncherIcon=true orientation=Row enableGroupOverflow=true overflowHeader="Illustrations" groupIconCss="e-icons e-image">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item id="ribbon-overflow-priority-pictureddl" type="DropDown" overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Pictures", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-image" content="Pictures" target="#ribbon-overflow-priority-pictureList"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="DropDown" overflowPriority=High ribbonTooltipSettings='@(new { title = "Shapes", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-shapes" content="Shapes" items="Model.shapeOptions" select="function(args){updateContent('Shapes -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" overflowPriority=High ribbonTooltipSettings='@(new { title = "3D Models", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-buttonsettings content="3D Models" iconCss="e-icons e-image" clicked="function(){updateContent('3D Models')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" overflowPriority=Medium ribbonTooltipSettings='@(new { title = "SmartArt", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-insert-hierarchy-charts" content="SmartArt" clicked="function(){updateContent('SmartArt')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" overflowPriority=Low ribbonTooltipSettings='@(new { title = "Chart", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-chart" content="Chart" clicked="function(){updateContent('Chart')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Screenshot", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-full-screen" content="Screenshot" clicked="function(){updateContent('Screenshot')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Header & Footer" id="header_footer" groupIconCss="e-icons e-table" showLauncherIcon=true orientation=Column>
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="DropDown" overflowPriority=High ribbonTooltipSettings='@(new { title = "Header", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-header" content="Header" items="Model.headerOptions" select="function(args){updateContent('Header -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="DropDown" overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Footer", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-footer" content="Footer" items="Model.footerOptions" select="function(args){updateContent('Footer -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="DropDown" overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Page Number", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-page-numbering" content="Page Number" items="Model.pageOptions" select="function(args){updateContent('Page Numbering -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Comments" isCollapsible=false>
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" allowedSizes=Large overflowPriority=High ribbonTooltipSettings='@(new { title = "New Comment", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-comment-add" content="New Comment" clicked="function(){updateContent('New Comment')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Links" groupIconCss="e-icons e-link" isCollapsible="false">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="DropDown" allowedSizes=Large overflowPriority=Low ribbonTooltipSettings='@(new { title = "Link", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-dropdownsettings iconCss="e-icons e-link" content="Link" items="Model.linkOptions" select="function(args){updateContent('Link -> ' + args.item.text)}"></e-ribbon-dropdownsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                            </e-ribbon-groups>
+                        </e-ribbon-tab>
+                        <e-ribbon-tab header="View">
+                            <e-ribbon-groups>
+                                <e-ribbon-group header="Views" orientation=Row groupIconCss="e-icons e-print">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Read Mode", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-reading-view" content="Read Mode" clicked="function(){updateContent('Read Mode')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" overflowPriority=Critical ribbonTooltipSettings='@(new { title = "Print Layout", content = "overflowPriority: Critical" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-print e-icons" content="Print Layout" clicked="function(){updateContent('Print Layout')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" displayOptions=@Syncfusion.EJ2.Ribbon.DisplayMode.Overflow overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Web Layout", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-web-layout" content="Web Layout" clicked="function(){updateContent('Web Layout')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Zoom" orientation=Row groupIconCss="e-icons e-zoom-to-fit">
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" overflowPriority=High ribbonTooltipSettings='@(new { title = "Zoom In", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-zoom-in" content="Zoom In" clicked="function(){updateContent('Zoom In')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="Button" overflowPriority=High ribbonTooltipSettings='@(new { title = "Zoom Out", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-zoom-out" content="Zoom Out" clicked="function(){updateContent('Zoom Out')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Show" isCollapsible=false>
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="CheckBox" overflowPriority=High ribbonTooltipSettings='@(new { title = "Ruler", content = "overflowPriority: High" })'>
+                                                    <e-ribbon-checkboxsettings checked=false label="Ruler" change="function(){updateContent('Ruler')}"></e-ribbon-checkboxsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="CheckBox" overflowPriority=Medium ribbonTooltipSettings='@(new { title = "Gridlines", content = "overflowPriority: Medium" })'>
+                                                    <e-ribbon-checkboxsettings checked=false label="Gridlines" change="function(){updateContent('Gridlines')}"></e-ribbon-checkboxsettings>
+                                                </e-ribbon-item>
+                                                <e-ribbon-item type="CheckBox" overflowPriority=Low ribbonTooltipSettings='@(new { title = "Navigation Pane", content = "overflowPriority: Low" })'>
+                                                    <e-ribbon-checkboxsettings checked=true label="Navigation Pane" change="function(){updateContent('Navigation Pane')}"></e-ribbon-checkboxsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                                <e-ribbon-group header="Dark Mode" isCollapsible=false>
+                                    <e-ribbon-collections>
+                                        <e-ribbon-collection>
+                                            <e-ribbon-items>
+                                                <e-ribbon-item type="Button" allowedSizes=Large overflowPriority=OverflowFirst ribbonTooltipSettings='@(new { title = "Dark Mode", content = "overflowPriority: OverflowFirst" })'>
+                                                    <e-ribbon-buttonsettings iconCss="e-icons e-contrast" content="Dark Mode" clicked="function(){updateContent('Dark Mode')}"></e-ribbon-buttonsettings>
+                                                </e-ribbon-item>
+                                            </e-ribbon-items>
+                                        </e-ribbon-collection>
+                                    </e-ribbon-collections>
+                                </e-ribbon-group>
+                            </e-ribbon-groups>
+                        </e-ribbon-tab>
+                    </e-ribbon-tabs>
+                </ejs-ribbon>            
+            <div id="ribbonPlaceHolder">
+                <div class="content1"></div>
+                <div class="content2"></div>
+                <div class="content3"></div>
+                <div class="content4"></div>
+                <div id="toast"></div>
+            </div>
+            <div id="ribbon-overflow-priority-pictureList">
+                <ejs-listview id="listView" showHeader=true headerTitle="Insert Picture From" dataSource=Model.pictureOptions select="function(args){updateContent('Pictures -> ' + args.text)}"></ejs-listview>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+
+    var isPasteDisabled = true;
+    var ribbonInstance;
+    var ribbonSlider;
+
+    function enablePaste() {
+        if (!isPasteDisabled) { return; }
+        ribbonInstance.enableItem('pastebtn')
+        isPasteDisabled = false;
+    }
+
+    function launcherIconClick(args) {
+        if (args.groupId == "clipboard") {
+            updateContent("Clipboard LauncherIcon");
+        }
+        else if (args.groupId == "illustration") {
+            updateContent("Illustration LauncherIcon");
+        }
+        else if (args.groupId == "header_footer") {
+            updateContent("Header & Footer LauncherIcon");
+        }
+    }
+
+    function selectMenuItem(args) {
+        if (args.item.id == "word" || args.item.id == "word97" || args.item.id == "pdf") {
+            updateContent("File -> Save as -> " + args.item.text);
+        } else {
+            updateContent("File -> " + args.item.text);
+        }
+    }
+
+    function updateContent(args) {
+        ej.notifications.ToastUtility.show({
+            target: "#ribbonPlaceHolder",
+            cssClass: "e-toast-info",
+            height: 25,
+            width: 'auto',
+            timeOut: 2000,
+            newestOnTop: true,
+            animation: { show: { effect: 'FadeIn' }, hide: { effect: 'FadeOut' } },
+            position: { X: "Right" },
+            showCloseButton: true,
+            content: "Last clicked item is " + args
+        });
+    }
+
+    function OnCreated() {
+        var container = document.getElementById('ribbonContainer');
+        ribbonSlider = this;
+        ribbonSlider.max = container.offsetWidth;
+        ribbonSlider.value = container.offsetWidth;
+        ribbonSlider.min = 350;
+    }
+
+    function OnRibbonCreated() {
+        ribbonInstance = this;
+        ribbonInstance.refreshLayout();
+    }
+
+    window.addEventListener("resize", function () {
+        var container = document.getElementById('ribbonContainer');
+        container.style.width = '100%';
+        ribbonSlider.max = container.offsetWidth;
+        ribbonSlider.value = container.offsetWidth;
+        ribbonInstance.refreshLayout();
+    });
+
+    function OnChange(args) {
+        var container = document.getElementById('ribbonContainer');
+        container.style.width = args.value + 'px';
+        ribbonInstance.refreshLayout();
+    }
+
+    var commentsButton = document.querySelector('.header-icon-button');
+    var shareButton = document.querySelector('.share-button');
+    var profileButton = document.querySelector('.profile-button');
+
+    if (commentsButton) {
+        commentsButton.addEventListener('click', function () { updateContent('Comments'); });
+    }
+    if (shareButton) {
+        shareButton.addEventListener('click', function () { updateContent('Share'); });
+    }
+    if (profileButton) {
+        profileButton.addEventListener('click', function () { updateContent('Account'); });
+    }
+</script>
+
+<style>
+    #ribbon-overflow-priority-pictureList {
+        border: 1px;
+        box-shadow: 0 0 2px;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority-pictureList {
+        display: none;
+    }
+
+    #ribbon-overflow-priority-pictureddl-popup #ribbon-overflow-priority-pictureList {
+        display: block;
+    }
+
+    .overflow-priority-ribbon-container {
+        padding: 12px 20px 20px;
+        background: linear-gradient(180deg, #f7f9fc 0%, #eceff3 100%);
+        display: flex;
+        flex-direction: column;
+        height: 550px;
+        box-sizing: border-box;
+    }
+
+    .overflow-priority-ribbon-container .title-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 48px;
+        flex: none;
+        padding: 6px 8px 6px 4px;
+        margin-bottom: 4px;
+        border: 1px solid rgba(15, 60, 110, 0.08);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 2px 10px rgba(31, 52, 78, 0.06);
+        color: #242424;
+        font-family: 'Segoe UI', -apple-system, Roboto, sans-serif;
+        white-space: nowrap;
+    }
+
+    .overflow-priority-ribbon-container .title-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        max-width: 38%;
+    }
+
+    .overflow-priority-ribbon-container .app-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        flex: none;
+        border-radius: 7px;
+        background: linear-gradient(145deg, #2b7cd3 0%, #185abd 100%);
+        color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 34px;
+        box-shadow: 0 3px 8px rgba(24, 90, 189, 0.22);
+    }
+
+    .overflow-priority-ribbon-container .document-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .overflow-priority-ribbon-container .doc-name {
+        font-size: 14px;
+        line-height: 18px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .overflow-priority-ribbon-container .save-status {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #616161;
+        font-size: 11px;
+        line-height: 14px;
+    }
+
+    .overflow-priority-ribbon-container .save-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #107c10;
+    }
+
+    .overflow-priority-ribbon-container .title-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .overflow-priority-ribbon-container .header-icon-button,
+    .overflow-priority-ribbon-container .profile-button,
+    .overflow-priority-ribbon-container .share-button {
+        border: 0;
+        font-family: 'Segoe UI', sans-serif;
+        cursor: pointer;
+    }
+
+    .overflow-priority-ribbon-container .header-icon-button {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: transparent;
+        color: #424242;
+    }
+
+    .overflow-priority-ribbon-container .header-icon-button:hover,
+    .overflow-priority-ribbon-container .profile-button:hover,
+    .overflow-priority-ribbon-container .share-button:hover {
+        box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.14);
+    }
+
+    .overflow-priority-ribbon-container .comments-icon {
+        display: inline-block;
+        width: 15px;
+        height: 12px;
+        border: 1.5px solid currentColor;
+        border-radius: 3px;
+        position: relative;
+        top: 1px;
+    }
+
+    .overflow-priority-ribbon-container .comments-icon::after {
+        content: '';
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        left: 2px;
+        bottom: -4px;
+        border-left: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(-45deg);
+        background: #fff;
+    }
+
+    .overflow-priority-ribbon-container .share-button {
+        height: 32px;
+        padding: 0 16px;
+        border-radius: 6px;
+        background: #0f6cbd;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 2px 5px rgba(15, 108, 189, 0.18);
+    }
+
+    .overflow-priority-ribbon-container .profile-button {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #735da8;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .overflow-priority-ribbon-container .profile-icon {
+        width: 14px;
+        height: 14px;
+        display: block;
+        position: relative;
+    }
+
+    .overflow-priority-ribbon-container .profile-icon::before {
+        content: '';
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        left: 4px;
+        top: 1px;
+        border: 1.5px solid #fff;
+        border-radius: 50%;
+    }
+
+    .overflow-priority-ribbon-container .profile-icon::after {
+        content: '';
+        position: absolute;
+        width: 12px;
+        height: 6px;
+        left: 1px;
+        bottom: 0;
+        border: 1.5px solid #fff;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .overflow-priority-ribbon-container .resize-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        height: 38px;
+        flex: none;
+        box-sizing: border-box;
+        white-space: nowrap;
+    }
+
+    .overflow-priority-ribbon-container .resize-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .overflow-priority-ribbon-container .resize-label {
+        display: block;
+        flex: 0 0 auto;
+        color: #323130;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 38px;
+        white-space: nowrap;
+    }
+
+    .overflow-priority-ribbon-container #ribbonSlider {
+        width: 180px;
+        max-width: 180px;
+        min-width: 70px;
+        flex: 0 1 180px;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority,
+    .overflow-priority-ribbon-container .ribbon-overflow-priority {
+        box-sizing: border-box;
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder .content1 {
+        background-color: #3a9ae5;
+        width: 150px;
+        height: 50%;
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder .content2 {
+        background-color: #9d9c9a;
+        width: calc(100% - 160px);
+        height: 50%;
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder .content3 {
+        background-color: #7f7e7d;
+        width: 150px;
+        height: calc(50% - 60px);
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder .content4 {
+        background-color: #c8c6c4;
+        width: calc(100% - 160px);
+        height: calc(50% - 60px);
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder {
+        flex-grow: 1;
+        box-sizing: border-box;
+        background-color: transparent;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder .e-toast-close-icon {
+        position: absolute;
+        top: 50%;
+        right: 2px;
+        transform: translateY(-50%);
+        margin: 0;
+    }
+
+    .overflow-priority-ribbon-container #ribbonPlaceHolder .e-toast-content {
+        padding-right: 25px;
+    }
+
+    .overflow-priority-ribbon-container #ribbonSlider .e-slider-track {
+        background: #848587;
+    }
+
+    body[class*="dark"] .overflow-priority-ribbon-container,
+    body[class*="high"] .overflow-priority-ribbon-container {
+        background: #a7a7a742;
+    }
+
+    .e-bigger #ribbon-overflow-priority-pictureddl-popup #ribbon-overflow-priority-pictureList .e-list-header {
+        background-color: white;
+    }
+
+    body[class*="dark"].e-bigger #ribbon-overflow-priority-pictureddl-popup #ribbon-overflow-priority-pictureList .e-list-header,
+    body[class*="high"].e-bigger #ribbon-overflow-priority-pictureddl-popup #ribbon-overflow-priority-pictureList .e-list-header {
+        background-color: #212529;
+    }
+    .e-bigger #ribbon-overflow-priority-pictureddl-popup #ribbon-overflow-priority-pictureList ul {
+        padding: 0;
+        margin-top: 0;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority .font-group .e-ribbon-group-content {
+        justify-content: center;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #paragraph .e-ribbon-group-content {
+        justify-content: center;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority .e-insert-hierarchy-charts {
+        transform: scale(1.6);
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #styles .e-ribbon-collection {
+        height: 100%;
+        align-items: center;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #ribbon-overflow-priority-style-gallery_container {
+        height: 52px;
+        min-height: 52px;
+        max-height: 52px;
+        align-items: center;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-wrapper,
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-button {
+        height: 52px;
+        min-height: 52px;
+        max-height: 52px;
+    }
+
+    .tailwind3 .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon.e-ribbon-simplified-mode #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-text,
+    .tailwind3-dark .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon.e-ribbon-simplified-mode #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-text {
+        line-height: 16px;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-item.e-ribbon-gallery-selected,
+    .overflow-priority-ribbon-container #ribbon-overflow-priority.e-ribbon:not(.e-ribbon-simplified-mode) #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-item:hover {
+        padding: 2px;
+        background-clip: content-box;
+        border-color: transparent;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #ribbon-overflow-priority-style-gallery_container .e-ribbon-gallery-button {
+        border-left: 1px solid var(--color-sf-border);
+    }
+
+    #ribbon-overflow-priority-style-gallery_galleryPopup .e-ribbon-gallery-item {
+        flex: 0 0 69px;
+        width: 69px;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #paragraph .e-ribbon-group-overflow-ddb,
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #font .e-ribbon-group-overflow-ddb {
+        min-width: 0;
+        width: auto;
+        padding: 0 2px;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #header_footer .e-ribbon-group-overflow-ddb {
+        min-width: 10ch;
+        height: 85px;
+    }
+
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #paragraph .e-ribbon-group-overflow-ddb .e-btn,
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #font .e-ribbon-group-overflow-ddb .e-btn,
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #paragraph .e-ribbon-group-overflow-ddb .e-dropdown-btn,
+    .overflow-priority-ribbon-container #ribbon-overflow-priority #font .e-ribbon-group-overflow-ddb .e-dropdown-btn {
+        min-width: 0;
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .bootstrap5\.3.e-bigger .overflow-priority-ribbon-container #ribbonPlaceHolder .e-toast-content:last-child {
+        padding: 0;
+    }
+
+    .bootstrap5\.3.e-bigger .overflow-priority-ribbon-container #ribbonPlaceHolder .e-toast-content:first-child {
+        padding: 10px;
+    }
+</style>
+
+@section Meta{
+    <meta name="description" content="This example demonstrates how Ribbon items move to the overflow popup based on overflowPriority values in the Simplified layout of the ASP.NET Core Ribbon control. Explore here for more details." />
+}
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates the <code>overflowPriority</code> property of Ribbon items in Simplified layout, which determines the order in which items move to the overflow popup as the Ribbon becomes narrower.</p>
+    </div>
+}
+@section Description{
+    <div id="description">
+        <p>The Ribbon supports two layouts: <code>Classic</code> and <code>Simplified</code>. In the Simplified layout, when a tab contains at least one group with <code>enableGroupOverflow</code> enabled, items can be assigned an <code>overflowPriority</code> value of type <code>RibbonOverflowPriority</code>. Items with higher priority move to the overflow popup first, while items with a <code>Critical</code> priority remain visible until only critical items are left.</p>
+        <p>The available priority values are:</p>
+        <ul>
+            <li><b>Critical</b> - Remains visible until all other items have moved to the overflow popup.</li>
+            <li><b>High</b> - Moves to the overflow popup after all <b>Medium</b> priority items.</li>
+            <li><b>Medium</b> - Moves to the overflow popup after all <b>Low</b> priority items.</li>
+            <li><b>Low</b> - Moves to the overflow popup after all <b>OverflowFirst</b> priority items.</li>
+            <li><b>OverflowFirst</b> - Moves to the overflow popup first. This is the default value.</li>
+        </ul>
+        <p>Use the slider above to resize the Ribbon and observe how items move to the overflow popup based on their assigned priority.</p>
+    </div>
+}
+@section Title{
+    <title>ASP.NET Core Ribbon Overflow Priority Example - Syncfusion Demos </title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Overflow Priority in ASP.NET Core Ribbon Control</h1>
+}

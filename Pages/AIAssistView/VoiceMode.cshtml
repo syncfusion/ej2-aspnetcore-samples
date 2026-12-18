@@ -1,0 +1,122 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.AIAssistView.VoiceModeModel
+@using Syncfusion.EJ2
+@using EJ2CoreSampleBrowser.Models
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="voice-mode-aiassistview">
+            <ejs-aiassistview showConversationHistory="true" id="aiAssistView"
+                              conversationStorage="Memory"
+                              promptSuggestions="@(new string[] { "What can voice mode do?", "Tell me a short hiking tip" }.ToStarterPrompts())"
+                              promptRequest="onPromptRequest"
+                              stopRespondingClick="stopAIResponse"
+                              created="onCreated">
+                <e-aiassistview-voicesettings enable="true"></e-aiassistview-voicesettings>
+            </ejs-aiassistview>
+        </div>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        var assistObj;
+        var abortController;
+        var baseURL = window.baseurl;
+        var suggestions = ['What can voice mode do?', 'Tell me a short hiking tip'];
+
+        function onCreated() {
+            assistObj = ej.base.getComponent(document.getElementById('aiAssistView'), 'aiassistview');
+            assistObj.bannerTemplate = document.getElementById('bannerContent').innerHTML;
+        }
+
+        async function onPromptRequest(args) {
+            if (!assistObj) {
+                return;
+            }
+            abortController = new AbortController();
+            var response = await getAIResponse(args);
+            if (response) {
+                assistObj.addPromptResponse(response);
+            }
+            assistObj.promptSuggestions = suggestions;
+        }
+
+        async function getAIResponse(args) {
+            try {
+                const userID = await window.fingerPrint();
+                if (!userID) {
+                    return 'Failed to generate user ID. Please try again later.';
+                }
+                const response = await fetch(baseURL + '/api/AI/Stream', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authentication': userID },
+                    body: JSON.stringify({ message: args.prompt }),
+                    signal: abortController.signal
+                });
+                if (!response.ok) {
+                    return 'We could not reach the AI service; please try again later.';
+                }
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    fullText += decoder.decode(value, { stream: true });
+                }
+                return fullText;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+                return 'We could not reach the AI service; please try again later.';
+            }
+        }
+
+        function stopAIResponse() {
+            if (abortController) {
+                abortController.abort();
+            }
+        }
+    </script>
+    <script id="bannerContent" type="text/x-jsrender">
+        <div class="banner-content">
+            <div class="e-icons e-audio-lines"></div>
+            <h3>Voice Mode</h3>
+            <i>Use the voice button to talk, or pick a suggestion. The answer is spoken back and listening continues.</i>
+        </div>
+    </script>
+}
+
+<style>
+    .voice-mode-aiassistview {
+        height: 620px;
+        width: 70vw;
+        margin: 0 auto;
+    }
+    .voice-mode-aiassistview .banner-content .e-audio-lines:before {
+        font-size: 35px;
+    }
+    @@media only screen and (max-width: 750px) {
+        .voice-mode-aiassistview {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Meta {
+    <meta name="description" content="This example demonstrates voice mode in the ASP.NET Core AI AssistView control." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates voice mode of the AI AssistView control, a live voice conversation from the prompt input.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p><code>voiceSettings</code> with <code>enable</code> turns on the voice button. The answer is spoken back. <code>conversationStorage</code> set to <code>Memory</code> keeps the conversation for the session.</p>
+    </div>
+}

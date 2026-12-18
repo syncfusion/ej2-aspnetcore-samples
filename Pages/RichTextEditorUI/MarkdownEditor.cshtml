@@ -1,0 +1,315 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.RichTextEditorUI.MarkdownEditorModel
+
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    @{
+    #if RELEASE
+        var cssFile = "~/css/richtexteditor/codemirror.min.css";
+    #else
+        var cssFile = "~/css/richtexteditor/codemirror.css";
+    #endif
+    }
+    <link href="@Url.Content(cssFile)" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.3.0/codemirror.js" type="text/javascript"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.3.0/mode/xml/xml.js" type="text/javascript"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.3.0/mode/markdown/markdown.js" type="text/javascript"></script>
+    <div class="control-section">
+        <div class="sample-container">
+            <ejs-splitter id="markdown-editor-splitter" height="450px" width="100%" created="handleSplitterCreated">
+                <e-splitter-panes>
+                    <e-splitter-pane size="50%" min="40%" resizable="true">
+                        <e-content-template>
+                            <div class="markdown-editor-editor-pane">
+                                <ejs-richtexteditorui id="editor" height="100%" valueFormat="Markdown" value="@Model.MarkdownValue" saveInterval="1" commandExecuted="syncEditorToCodeMirror" change="syncEditorToCodeMirror" created="initializeCodeMirror" extensions="@Model.Extensions">
+                                    <e-richtexteditorui-toolbarsettings enableFloating="false" items="@Model.ToolbarItems"></e-richtexteditorui-toolbarsettings>
+                                    <e-richtexteditorui-importexportsettings exportMarkdown="@Model.ExportMarkdownSettings"></e-richtexteditorui-importexportsettings>
+                                </ejs-richtexteditorui>
+                            </div>
+                        </e-content-template>
+                    </e-splitter-pane>
+                    <e-splitter-pane min="40%">
+                        <e-content-template>
+                            <div class="markdown-editor-header">
+                                <div class="markdown-editor-header-title">
+                                    <div class="markdown-editor-header-content">
+                                        <h6 class="markdown-editor-title"><b>MARKDOWN SOURCE</b></h6>
+                                        <button id="copyMarkdownBtn" class="e-btn e-flat" title="Copy Markdown to clipboard" onclick="copyMarkdownToClipboard()">
+                                            <span class="e-icons e-btn-icon e-copy"></span> Copy
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="markdown-editor-source-pane"></div>
+                            </div>
+                        </e-content-template>
+                    </e-splitter-pane>
+                </e-splitter-panes>
+            </ejs-splitter>
+        </div>
+    </div>
+
+    <style>
+        .markdown-editor-sample-view {
+            width: 100%;
+            height: 100%;
+        }
+
+        .markdown-editor-editor-pane {
+            width: 100%;
+            height: 100%;
+        }
+
+        .markdown-editor-header {
+            float: left;
+            width: 50%;
+            position: relative;
+            box-sizing: border-box;
+            padding: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .markdown-editor-header-title {
+            padding: 0.5rem 1rem;
+        }
+
+        .markdown-editor-header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .markdown-editor-title {
+            color: #333333;
+            letter-spacing: 1px;
+            text-align: center;
+            margin: 0.75rem 0;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .markdown-editor-source-pane {
+            flex: 1;
+            overflow: auto;
+            border-top: 1px solid #e8e8e8;
+        }
+
+        .markdown-editor-splitter.e-split-bar.e-split-bar-horizontal.e-last-bar {
+            margin: 0;
+        }
+
+        .markdown-editor-splitter.e-splitter-horizontal,
+        .markdown-editor-splitter.e-splitter-vertical {
+            border-left: none;
+        }
+
+        .markdown-editor-splitter .CodeMirror {
+            height: 100%;
+        }
+
+        .CodeMirror-scroll {
+            border-top: 1px solid #e8e8e8;
+        }
+
+        .fabric-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .fabric-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .fabric-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #201F1F;
+            color: #fff;
+        }
+
+        .fluent-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .fluent-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .fluent-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #1B1A19;
+            color: #fff;
+        }
+
+        .fluent2-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .fluent2-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .fluent2-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #1B1A19;
+            color: #fff;
+        }
+
+        .material3-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .material3-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .material3-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #1C1B1F;
+            color: #fff;
+        }
+
+        .bootstrap-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .bootstrap-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .bootstrap-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #1A1A1A;
+            color: #fff;
+        }
+
+        .bootstrap5-dark .markdown-editor-title,
+        .bootstrap5\.3-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .bootstrap5-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .bootstrap5-dark .markdown-editor-source-pane .CodeMirror,
+        .bootstrap5\.3-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .bootstrap5\.3-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #212529;
+            color: #fff;
+        }
+
+        .material-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .material-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .material-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #303030;
+            color: #fff;
+        }
+
+        .tailwind-dark .markdown-editor-title,
+        .tailwind3-dark .markdown-editor-title {
+            color: #fff;
+        }
+
+        .tailwind-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .tailwind-dark .markdown-editor-source-pane .CodeMirror,
+        .tailwind3-dark .markdown-editor-source-pane .CodeMirror-gutters,
+        .tailwind3-dark .markdown-editor-source-pane .CodeMirror {
+            background-color: #1F2937;
+            color: #fff;
+        }
+
+        .highcontrast .markdown-editor-title,
+        .fluent2-highcontrast .markdown-editor-title {
+            color: #fff;
+        }
+
+        .highcontrast .markdown-editor-source-pane .CodeMirror-gutters,
+        .highcontrast .markdown-editor-source-pane .CodeMirror,
+        .fluent2-highcontrast .markdown-editor-source-pane .CodeMirror-gutters,
+        .fluent2-highcontrast .markdown-editor-source-pane .CodeMirror {
+            background-color: #000000;
+            color: #fff;
+        }
+
+        h6.markdown-editor-title {
+            font-size: 14px;
+        }
+
+        .e-splitter .CodeMirror {
+            height: 405px;
+        }
+    </style>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the Markdown editor in ASP.NET Core Modern Rich Text Editor control. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates real-time Markdown editing and preview functionality in the Modern Rich Text Editor control, along with Markdown import and export support.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>This sample demonstrates the Markdown editing capabilities of the Modern Rich Text Editor control using a side-by-side layout. Edit and format the content in the Rich Text Editor on the left, and view the corresponding Markdown source in real time on the right.</p>
+        <p>The following configurations are used:</p>
+        <ul>
+            <li><code>valueFormat</code> - Set to <code>Markdown</code> so the editor value is a Markdown string.</li>
+            <li><code>extensions</code> - Loads the <code>Markdown</code> extension for Markdown support and the <code>ImportExport</code> extension for Markdown import and export.</li>
+            <li><code>e-richtexteditorui-toolbarsettings</code> - Configures the toolbar items, including <b>ImportMarkdown</b> and <b>ExportMarkdown</b>.</li>
+            <li><code>e-richtexteditorui-importexportsettings</code> - Sets the <code>exportMarkdown</code> file name to <code>markdown-editor.md</code>.</li>
+            <li><code>ejs-splitter</code> - Arranges the editor and the Markdown source pane side by side.</li>
+        </ul>
+        <p>Click the <b>Copy</b> button to copy the Markdown source to the clipboard.</p>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        var codeMirrorObj;
+
+        function getEditor() {
+            return document.getElementById('editor').ej2_instances[0];
+        }
+
+        function handleSplitterCreated() {
+            if (ej.base.Browser.isDevice) {
+                var splitObj = document.getElementById('markdown-editor-splitter').ej2_instances[0];
+                splitObj.orientation = 'Vertical';
+                var headerElement = document.querySelector('.markdown-editor-header');
+                if (headerElement) {
+                    headerElement.style.width = 'auto';
+                }
+            }
+        }
+
+        function initializeCodeMirror() {
+            syncEditorToCodeMirror();
+        }
+
+        function syncEditorToCodeMirror() {
+            var sourceCodeContainer = document.querySelector('.markdown-editor-source-pane');
+            if (!sourceCodeContainer) {
+                return;
+            }
+            var rteMarkdown = getEditor().getMarkdown();
+            if (!codeMirrorObj) {
+                codeMirrorObj = CodeMirror(sourceCodeContainer, {
+                    value: rteMarkdown,
+                    lineNumbers: true,
+                    mode: 'markdown',
+                    lineWrapping: true,
+                    readOnly: true
+                });
+            } else if (codeMirrorObj.getValue() !== rteMarkdown) {
+                var cursor = codeMirrorObj.getCursor();
+                codeMirrorObj.setValue(rteMarkdown);
+                codeMirrorObj.setCursor(cursor);
+            }
+        }
+
+        function copyMarkdownToClipboard() {
+            var markdown = codeMirrorObj ? codeMirrorObj.getValue() : getEditor().getMarkdown();
+            navigator.clipboard.writeText(markdown).then(function () {
+                ej.notifications.ToastUtility.show({
+                    title: 'Success',
+                    icon: 'e-icons e-check',
+                    content: 'Content copied successfully.',
+                    position: { X: 'Right' },
+                    cssClass: 'e-toast-info'
+                });
+            }).catch(function () {
+                ej.notifications.ToastUtility.show({
+                    title: 'Error',
+                    content: 'Failed to copy content.',
+                    position: { X: 'Right' }
+                });
+            });
+        }
+    </script>
+}

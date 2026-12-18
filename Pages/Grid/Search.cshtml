@@ -1,0 +1,99 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Grid.SearchModel
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="search-mode-section">
+            <div class="search-mode-wrapper">
+                <label class="search-mode-label" for="SearchMode">Search Mode:</label>
+                <ejs-dropdownlist id="SearchMode" dataSource="@Model.SearchModes" value="@("Default")" width="200px" change="onSearchModeChange">
+                    <e-dropdownlist-fields text="Type" value="Id"></e-dropdownlist-fields>
+                </ejs-dropdownlist>
+            </div>
+        </div>
+
+        <ejs-grid id="Grid" dataSource="@Model.DataSource" toolbar="@(new List<string>() { "Search" })" allowPaging="true" allowSorting="true" allowFiltering="true">
+            <e-grid-pagesettings pageCount="5"></e-grid-pagesettings>
+            <e-grid-filterSettings type="Excel"></e-grid-filterSettings>
+            <e-grid-columns>
+                <e-grid-column field="CategoryName" headerText="Category Name" width="160"></e-grid-column>
+                <e-grid-column field="ProductName" headerText="Product Name" width="170"></e-grid-column>
+                <e-grid-column field="QuantityPerUnit" headerText="Quantity Per Unit" width="170" textAlign="Right"></e-grid-column>
+                <e-grid-column field="UnitsInStock" headerText="Units In Stock" width="170" textAlign="Right"></e-grid-column>
+                <e-grid-column field="Discontinued" headerText="Discontinued" width="150" displayAsCheckBox="true" textAlign="Center" type="boolean"></e-grid-column>
+            </e-grid-columns>
+        </ejs-grid>
+    </div>
+
+    <style>
+        .search-mode-section {
+            padding: 16px 0;
+        }
+
+        .search-mode-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-mode-label {
+            min-width: fit-content;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .search-mode-wrapper .e-ddl {
+            width: 200px !important;
+        }
+    </style>
+
+    <script>
+        function onSearchModeChange(args) {
+            var grid = document.getElementById('Grid').ej2_instances[0];
+            var settings = Object.assign({}, grid.searchSettings, { mode: args.value });
+
+            if (args.value === 'Immediate') {
+                settings.immediateModeDelay = 1500;
+            }
+
+            grid.searchSettings = settings;
+        }
+    </script>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates the Data Grid searching feature with different search modes. Use the dropdown to switch between "Default" and "Immediate" search modes while using the toolbar search box.</p>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the Search feature in the ASP.NET Core Data Grid control. Explore here for more details." />
+}
+
+@section Description {
+    <div id="description">
+        <p>The Data Grid has an option to search its content using the <code>search</a></code> with a search key as the parameter. It supports two search modes are:</p>
+
+        <ul>
+            <li><strong>Default:</strong> Performs search when the search box loses focus or when you press "Enter".</li>
+            <li><strong>Immediate:</strong> Performs search on every keystroke in the toolbar search box with a delay of
+                "1500ms".</li>
+        </ul>
+
+        <p>In this demo, the Data Grid performs selection immediately or when the "Enter" key is pressed, based on the
+        selected mode in the drop-down list.</p>
+
+        <p>More information about searching can be found in the <a target="_blank" aria-label="ASP.NET Core Data Grid searching documentation" href="https://ej2.syncfusion.com/aspnetcore/documentation/grid/searching">documentation section</a>.</p>
+
+        <p>Looking for the full ASP.NET Core Data Grid component overview, features, pricing, and documentation? Visit the <a target="_blank" href="https://www.syncfusion.com/aspnet-core-ui-controls/grid" aria-label="ASP.NET Core Data Grid component page">ASP.NET Core Data Grid component</a> page.</p>
+    </div>
+}
+
+@section Title {
+    <title>ASP.NET Core Data Grid Search Example - Syncfusion Demos</title>
+}
+
+@section Header {
+    <h1 class="sb-sample-text">Example of Search in ASP.NET Core Data Grid Control</h1>
+}

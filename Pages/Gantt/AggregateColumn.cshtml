@@ -1,0 +1,70 @@
+@page
+@using EJ2CoreSampleBrowser.Models
+@using Syncfusion.EJ2.Gantt
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="content-wrapper">
+            <ejs-gantt id="AggregateColumn" dataSource="@GanttData.DefaultAggregateData()" height="640px"
+                treeColumnIndex="1" allowPdfExport="true" allowFiltering="true" allowSorting="true" toolbarClick="onAggregateToolbarClick"
+                toolbar="@(new List<string> { "PdfExport" })"
+                projectStartDate="12/30/2025" projectEndDate="05/30/2026">
+                <e-gantt-taskfields id="TaskID" name="TaskName" parentID="ParentID" startDate="StartDate"
+                    duration="Duration" progress="Progress" dependency="Predecessor">
+                </e-gantt-taskfields>
+                <e-gantt-columns>
+                    <e-gantt-column field="TaskID" width="80"></e-gantt-column>
+                    <e-gantt-column field="TaskName" headerText="Name" width="240"></e-gantt-column>
+                    <e-gantt-column field="Cost" type="number" width="170"></e-gantt-column>
+                    <e-gantt-column field="StartDate"></e-gantt-column>
+                    <e-gantt-column field="Duration"></e-gantt-column>
+                    <e-gantt-column field="Progress"></e-gantt-column>
+                    <e-gantt-column field="Predecessor"></e-gantt-column>
+                </e-gantt-columns>
+                <e-gantt-splittersettings columnIndex="3"></e-gantt-splittersettings>
+                <e-gantt-labelsettings taskLabel="Progress" rightLabel="TaskName"></e-gantt-labelsettings>
+                <e-gantt-aggregates>
+                    <e-gantt-aggregate showChildSummary="true">
+                        <e-gantt-aggregate-columns>
+                            <e-gantt-aggregate-column field="Cost" columnName="Cost" type="Sum" format="C0"
+                                footerTemplate="Phase Cost: ${Sum}"></e-gantt-aggregate-column>
+                        </e-gantt-aggregate-columns>
+                    </e-gantt-aggregate>
+                </e-gantt-aggregates>
+            </ejs-gantt>
+        </div>
+    </div>
+    <script>
+        function onAggregateToolbarClick(args) {
+            if (args.item.id === 'AggregateColumn_pdfexport') {
+                document.getElementById('AggregateColumn').ej2_instances[0].pdfExport();
+            }
+        }
+    </script>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates the Aggregate Column feature in the Gantt Chart. The Cost column uses a Sum aggregate to show summarized costs for project phases based on their child tasks.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>The Aggregate Column feature enables users to view summarized values within the Gantt hierarchy. In this example, the <code>Cost</code> column uses the <code>Sum</code> aggregate and displays the total cost in summary rows.</p>
+        <p>The sample also supports task editing, allowing users to add and modify tasks while the aggregate values are recalculated.</p>
+        <p>More information on the Essential<sup>®</sup> ASP.NET Core Gantt Chart can be found in the <a target="_blank" href="https://ej2.syncfusion.com/aspnetcore/documentation/gantt/columns">columns</a> documentation section.</p>
+        <br />
+        <p>Looking for the full ASP.NET Core Gantt Chart component overview, features, pricing, and documentation? Visit the <a target="_blank" href="https://www.syncfusion.com/gantt-sdk/aspnet-core-gantt-chart">ASP.NET Core Gantt Chart</a> page.</p>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates aggregate columns in the ASP.NET Core Gantt control." />
+}
+@section Title {
+    <title>ASP.NET Core Gantt Aggregate Column Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class="sb-sample-text">Example of Aggregate Column in ASP.NET Core Gantt Control</h1>
+}

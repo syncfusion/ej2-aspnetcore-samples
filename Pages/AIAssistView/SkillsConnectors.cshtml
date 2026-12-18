@@ -1,0 +1,164 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.AIAssistView.SkillsConnectorsModel
+@using Syncfusion.EJ2
+@using EJ2CoreSampleBrowser.Models
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="connector-aiassistview">
+            <ejs-aiassistview showConversationHistory="true" id="aiAssistView"
+                              conversationStorage="Memory"
+                              promptPlaceholder="Type @@ for connectors or / for skills"
+                              promptSuggestions="@(new string[] { "@World clock what time is it in Tokyo and Lima?", "/Explain simply what is an MCP connector?", "@DeepWiki how does routing work in the vercel/next.js repository?" }.ToStarterPrompts())"
+                              allowCustomConnectors="true"
+                              connectors="@Model.Connectors"
+                              skills="@Model.Skills"
+                              mcpServers="@Model.McpServers"
+                              tools="@Model.Tools"
+                              promptRequest="onPromptRequest"
+                              customConnectorAdd="onCustomConnectorAdd"
+                              stopRespondingClick="stopAIResponse"
+                              created="onCreated">
+            </ejs-aiassistview>
+        </div>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        var assistObj;
+        var abortController;
+        var baseURL = window.baseurl;
+
+        function onCreated() {
+            assistObj = ej.base.getComponent(document.getElementById('aiAssistView'), 'aiassistview');
+            assistObj.bannerTemplate = document.getElementById('bannerContent').innerHTML;
+            if (assistObj && assistObj.tools) {
+                assistObj.tools.forEach(function (tool) {
+                    if (tool.name === 'get_local_time') {
+                        tool.execute = function (args) {
+                            var zone = (args && args.timeZone) ? String(args.timeZone) : 'UTC';
+                            var text;
+                            try {
+                                text = new Date().toLocaleString('en-US', {
+                                    timeZone: zone,
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                }) + ' (' + zone + ')';
+                            } catch (e) {
+                                text = 'Unknown time zone "' + zone + '". Use an IANA name such as Asia/Tokyo.';
+                            }
+                            return { kind: 'text', text: text };
+                        };
+                    }
+                });
+            }
+        }
+
+        function onCustomConnectorAdd(args) {
+            args.status = 'connected';
+        }
+
+        async function onPromptRequest(args) {
+            if (!assistObj) {
+                return;
+            }
+            abortController = new AbortController();
+            var response = await getAIResponse(args);
+            assistObj.addPromptResponse(response || 'We could not reach the AI service; please try again later.');
+            assistObj.promptSuggestions = [
+                '@@World clock what time is it in London?',
+                '/Diagrammer show how a connector is used',
+                '@@DeepWiki which transports does modelcontextprotocol/typescript-sdk support?'
+            ];
+        }
+
+        async function getAIResponse(args) {
+            try {
+                const userID = await window.fingerPrint();
+                if (!userID) {
+                    return 'Failed to generate user ID. Please try again later.';
+                }
+                const response = await fetch(baseURL + '/api/AI/Stream', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authentication': userID },
+                    body: JSON.stringify({ message: args.prompt }),
+                    signal: abortController.signal
+                });
+                if (!response.ok) {
+                    return 'We could not reach the AI service; please try again later.';
+                }
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    fullText += decoder.decode(value, { stream: true });
+                }
+                return fullText;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+                return 'We could not reach the AI service; please try again later.';
+            }
+        }
+
+        function stopAIResponse() {
+            if (abortController) {
+                abortController.abort();
+            }
+        }
+    </script>
+    <script id="bannerContent" type="text/x-jsrender">
+        <div class="banner-content">
+            <div class="e-icons e-assistview-icon"></div>
+            <h3>AI Assistance</h3>
+            <i>Type @@ for connectors or / for skills to get started.</i>
+        </div>
+    </script>
+}
+
+<style>
+    .connector-aiassistview {
+        height: 620px;
+        width: 70vw;
+        margin: 0 auto;
+    }
+    .connector-aiassistview .banner-content .e-assistview-icon:before {
+        font-size: 35px;
+    }
+    @@media only screen and (max-width: 750px) {
+        .connector-aiassistview {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Meta {
+    <meta name="description" content="This example demonstrates Skills and MCP connectors in the ASP.NET Core AI AssistView control." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates Skills and MCP connectors in the AI AssistView. Type <code>@@</code> to mention a connector or <code>/</code> to apply a skill, and open the Skills & connectors view to enable connectors and set tool permissions.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>In this example, connectors are tool groups the assistant can use. They appear in the <code>@@</code> menu and in the Skills & connectors view. Skills are instruction sets applied with <code>/</code>.</p>
+        <ul>
+            <li><code>connectors</code> lists local tool groups. The World clock connector runs <code>get_local_time</code> in the browser.</li>
+            <li><code>skills</code> lists instruction sets such as Explain simply and Code reviewer.</li>
+            <li><code>mcpServers</code> lists remote MCP servers. DeepWiki is a public documentation server and needs no sign-in.</li>
+            <li><code>allowCustomConnectors</code> lets users add their own remote MCP server from the Skills & connectors view.</li>
+            <li><code>customConnectorAdd</code> confirms a user-added MCP server. <code>promptRequest</code> sends the prompt to the AI service with the selected skill and connector context.</li>
+        </ul>
+    </div>
+}

@@ -1,0 +1,138 @@
+@page
+@model EJ2CoreSampleBrowser_NET8.Pages.AIAssistView.Ai_Text_To_SpeechModel
+@using Syncfusion.EJ2
+@using EJ2CoreSampleBrowser.Models
+@using Syncfusion.EJ2.InteractiveChat
+@using System.Text.Json;
+@{
+    var promptsData = new[]
+    {
+        new { prompt = "What is AI?", response = "<div> AI stands for Artificial Intelligence, enabling machines to mimic human intelligence for tasks such as learning, problem - solving, and decision - making.</ div >", suggestionData = new List<string> { } }
+    };
+}
+@section ControlsSection {
+    <div class="control-section">
+        <div class="integration-texttospeech-section">
+            <ejs-aiassistview showConversationHistory="true" conversationStorage="Memory" id="aiAssistView"
+                              prompts="@promptsData"
+                              promptRequest="onPromptRequest"
+                              stopRespondingClick="stopAIResponse"
+                              created="onCreated">
+                <e-aiassistview-responsetoolbarsettings items="@Model.ResponseToolbarItems"></e-aiassistview-responsetoolbarsettings>
+            </ejs-aiassistview>
+        </div>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        var assistObj = null;
+        var baseURL = window.baseurl;
+        var suggestions = @Html.Raw(JsonSerializer.Serialize(Model.Suggestions));
+        var abortController;
+
+        function onCreated() {
+            assistObj = ej.base.getComponent(document.getElementById("aiAssistView"), "aiassistview");
+        }
+
+        function stopAIResponse() {
+            if (abortController) {
+                abortController.abort();
+            }
+        }
+
+        async function getAIResponse(args) {
+            try {
+                const userID = await window.fingerPrint();
+                if (!userID) {
+                    return 'Failed to generate user ID. Please try again later.';
+                }
+                abortController = new AbortController();
+                const response = await fetch(baseURL + '/api/AI/Stream', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authentication': userID
+                    },
+                    body: JSON.stringify({
+                        message: args.prompt
+                    }),
+                    signal: abortController.signal
+                });
+
+                if (!response.ok) {
+                    let text = await response.text();
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(text);
+                    } catch (e) {
+                        errorData = { error: 'HTTP Error ' + response.status + ': ' + text };
+                    }
+                    throw new Error(errorData.error || ('HTTP Error ' + response.status));
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    fullText += decoder.decode(value, { stream: true });
+                }
+                return fullText;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                } else if (error.message && error.message.indexOf('token limit') !== -1) {
+                    return error.message;
+                }
+                return 'We could not reach the AI service; please try again later.';
+            }
+        }
+
+        async function onPromptRequest(args) {
+            assistObj.addPromptResponse(await getAIResponse(args));
+        }
+    </script>
+}
+
+<style>
+    .integration-texttospeech-section {
+        height: 620px;
+        width: 70vw;
+        margin: 0 auto;
+    }
+
+        .integration-texttospeech-section .e-view-container {
+            margin: auto;
+        }
+
+        @@media only screen and (max-width: 750px) {
+           .integration-texttospeech-section {
+                width: 100%;
+           }
+        }
+
+</style>
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the integration of Text-to-Speech functionality with the ASP.NET Core AIAssistView control, using Azure OpenAI for responses. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates text-to-speech in AI AssistView. A seeded answer can be read aloud, and new prompts return a response you can stop while it is generating.</p>
+    </div>
+}
+@section Description {
+    <div id="description">
+        <p>In this example, the sample demonstrates the following:</p>
+        <ul>
+            <li><code>responseToolbarSettings</code> adds Copy, Read Aloud, Like, and Need Improvement on each response.</li>
+            <li><code>prompts</code> seeds one question and answer so Read Aloud is available immediately.</li>
+            <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.InteractiveChat.AIAssistView.html#Syncfusion_EJ2_InteractiveChat_AIAssistView_PromptRequest">promptRequest</a> handles new prompts. <code>addPromptResponse</code> adds the answer, and <code>stopRespondingClick</code> aborts it.</li>
+            <li><code>conversationStorage</code> set to <code>Memory</code> keeps the conversation for the session.</li>
+        </ul>
+    </div>
+}

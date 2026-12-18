@@ -1,0 +1,269 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Grid.StatusBarCustomModel
+ 
+@{
+    ViewData["Title"] = "StatusBarCustom";
+}
+ 
+@section ControlsSection{
+    <div>
+        <div id="status-bar-custom" class="control-section">
+            <div class="content-wrapper">
+                <div id="StatusBarCustomGrid"></div>
+            </div>
+        </div>
+        <div class="property-section">
+            <div class="console-header">
+                <h3>Console</h3>
+                <button id="clear" type="button">Clear</button>
+            </div>
+            <div class="console-output">
+                <div id="EventLog" style="word-break: normal;"></div>
+            </div>
+        </div>
+    </div>
+ 
+    <style>
+        hr {
+            margin: 1px 10px 1px 0;
+        }
+ 
+        .property-section {
+            border-top: 1px solid #d6d6d6;
+            padding: 18px 16px 0;
+            min-height: 120px;
+        }
+ 
+        .console-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+ 
+        .console-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        #status-bar-custom {
+            width: 97%;
+            border-right: none !important;
+        }
+ 
+        .material3 #status-bar-custom #clear,
+       .material3-dark #status-bar-custom #clear {
+          border: 1px solid #d1d5db;
+          box-shadow: none;
+        }
+
+        .console-output {
+            height: 90px;
+            overflow: auto;
+            @* width: 100%; *@
+        }
+ 
+        #EventLog {
+            display: block;
+            text-align: left;
+            width: 100%;
+        }
+ 
+        .console-message {
+            display: block;
+        }
+ 
+        .market-summary-panel {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 8px;
+        }
+ 
+        .panel-label {
+            font-weight: 600;
+        }
+ 
+        .market-summary {
+            color: #2563eb;
+        }
+ 
+        .filtered-records {
+            color: #16a34a;
+        }
+ 
+        .selected-records {
+            color: #dc2626;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+ 
+        .selected-records .selected-rows-button {
+            box-sizing: border-box;
+            flex: 0 0 auto;
+            height: 26px;
+            margin-left: 8px;
+            padding: 0px 12px;
+            width: 82px;
+            border-radius: 4px;
+            box-shadow: none;
+        }
+
+        .material3 #status-bar-custom .selected-rows-button,
+        .material3-dark #status-bar-custom .selected-rows-button {
+            border: 1px solid #d1d5db;
+        }
+
+ 
+        .filtered-records .panel-value,
+        .market-summary .panel-value {
+            font-weight: 500;
+        }
+    </style>
+ 
+    <script>
+        var stockData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DataSource));
+ 
+        function createStatusPanel(label, className, count) {
+            var panel = document.createElement('div');
+            panel.className = 'market-summary-panel ' + className;
+ 
+            var panelLabel = document.createElement('span');
+            panelLabel.className = 'panel-label';
+            panelLabel.textContent = label + ':';
+ 
+            var panelValue = document.createElement('span');
+            panelValue.className = 'panel-value';
+            panelValue.textContent = count + ' Records';
+ 
+            panel.appendChild(panelLabel);
+            panel.appendChild(panelValue);
+            return panel;
+        }
+ 
+        function totalRecordsTemplate(context) {
+            return createStatusPanel('Total Data Count', 'market-summary', context.totalCount);
+        }
+ 
+        function filteredRecordsTemplate(context) {
+            return createStatusPanel('Filtered Records', 'filtered-records', context.filteredCount);
+        }
+ 
+        function selectedRecordsTemplate(context) {
+            var panel = document.createElement('div');
+            panel.className = 'market-summary-panel selected-records';
+ 
+            var panelLabel = document.createElement('span');
+            panelLabel.className = 'panel-label';
+            panelLabel.textContent = 'Selected Records:';
+            panel.appendChild(panelLabel);
+ 
+            var buttonElement = document.createElement('button');
+            buttonElement.type = 'button';
+            buttonElement.className = 'selected-rows-button';
+            var selectedRowsButton = new ej.buttons.Button({ content: 'Click Me' });
+            selectedRowsButton.appendTo(buttonElement);
+            buttonElement.addEventListener('click', function () {
+                var message = 'Selected Row Count: ' + context.selectedCount;
+                console.log(message);
+ 
+                var eventLog = document.getElementById('EventLog');
+                if (eventLog) {
+                    var eventMessage = document.createElement('div');
+                    eventMessage.className = 'console-message';
+                    eventMessage.textContent = message;
+                    var separator = document.createElement('hr');
+                    eventLog.insertBefore(eventMessage, eventLog.firstChild);
+                    eventLog.insertBefore(separator, eventMessage.nextSibling);
+                }
+            });
+            panel.appendChild(buttonElement);
+            return panel;
+        }
+ 
+        var grid = new ej.grids.Grid({
+            dataSource: stockData,
+            height: 350,
+            allowFiltering: true,
+            filterSettings: { type: 'Excel' },
+            allowSorting: true,
+            allowSelection: true,
+            selectionSettings: { mode: 'Row', type: 'Multiple' },
+            enableStatusBar: true,
+            statusBarSettings: {
+                items: [
+                    {
+                        key: 'totalCount',
+                        type: 'Custom',
+                        position: 'Left',
+                        statusPanelParams: { template: totalRecordsTemplate }
+                    },
+                    {
+                        key: 'filteredCount',
+                        type: 'Custom',
+                        position: 'Right',
+                        statusPanelParams: { template: filteredRecordsTemplate }
+                    },
+                    {
+                        key: 'selectedCount',
+                        type: 'Custom',
+                        position: 'Right',
+                        statusPanelParams: { template: selectedRecordsTemplate }
+                    }
+                ]
+            },
+            columns: [
+                { type: 'checkbox', width: 50 },
+                { field: 'StockId', headerText: 'Stock ID', isPrimaryKey: true, width: 100 },
+                { field: 'Symbol', headerText: 'Symbol', width: 100 },
+                { field: 'CompanyName', headerText: 'Company', width: 180 },
+                { field: 'Country', headerText: 'Country', width: 120 },
+                { field: 'Price', headerText: 'Price', format: 'C2', textAlign: 'Right', width: 90 },
+                { field: 'Volume', headerText: 'Volume', format: 'N0', textAlign: 'Right', width: 100 }
+            ]
+        });
+        @* grid.appendTo('#Grid'); *@
+        grid.appendTo('#StatusBarCustomGrid');
+ 
+        var clearButton = new ej.buttons.Button();
+        clearButton.appendTo('#clear');
+        document.getElementById('clear').addEventListener('click', function () {
+            document.getElementById('EventLog').textContent = '';
+        });
+    </script>
+}
+ 
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates custom status bar panels. Users can provide their own custom status bar panels to display application-specific information and actions.</p>
+    </div>
+}
+ 
+@section Meta{
+    <meta name="description" content="This example demonstrates custom status bar panels in the ASP.NET Core Data Grid control." />
+}
+ 
+@section Description{
+    <div id="description">
+        <p>
+            Status Bar supports custom panels through the <code>statusBarSettings.items</code> and define their content using custom templates in <code>statusPanelParams</code>.
+            In this sample, custom templates are used to display "Total Data Count", "Filtered Records", and "Selected Records", along with a button that logs the currently selected row count.
+        </p>
+        <p>
+            More information on the status bar can be found in this
+            <a target="_blank" href="https://help.syncfusion.com/grid-sdk/aspnet-core/data-grid/status-bar">documentation section</a>.
+        </p>
+        <p>
+            Looking for the full ASP.NET Core Data Grid component overview, features, pricing, and documentation? Visit our
+            <a target="_blank" href="https://www.syncfusion.com/aspnet-core-ui-controls/grid">ASP.NET Core Data Grid component</a> page.
+        </p>
+    </div>
+}
+@section Title{
+    <title>ASP.NET Core Data Grid Custom Status Bar Example - Syncfusion Demos</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Custom Status Bar in ASP.NET Core Data Grid Control</h1>
+}
+ 

@@ -1,0 +1,167 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.AIAssistView.CheckpointsModel
+@using Syncfusion.EJ2
+@using EJ2CoreSampleBrowser.Models
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="checkpoints-aiassistview">
+            <ejs-aiassistview showConversationHistory="true" id="aiAssistView"
+                              conversationStorage="Memory"
+                              showCheckpoints="true"
+                              promptSuggestions="@(new string[] { "Rewrite the title, then add a features list", "Make the README friendlier" }.ToStarterPrompts())"
+                              promptRequest="onPromptRequest"
+                              checkpointRestore="onCheckpointRestore"
+                              stopRespondingClick="stopAIResponse"
+                              created="onCreated">
+            </ejs-aiassistview>
+        </div>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        var assistObj;
+        var abortController;
+        var baseURL = window.baseurl;
+        var readme = 'Welcome to Trailhop\n\nTrailhop helps you find hiking trails near you, plan routes with friends and track your progress.';
+        var snapshots = {};
+        var snapshotCount = 0;
+        var suggestions = ['Rewrite the title, then add a features list', 'Make the README friendlier'];
+
+        function onCreated() {
+            assistObj = ej.base.getComponent(document.getElementById('aiAssistView'), 'aiassistview');
+            assistObj.bannerTemplate = document.getElementById('bannerContent').innerHTML;
+        }
+
+        function saveCheckpoint(label) {
+            snapshotCount += 1;
+            var id = 'readme-' + snapshotCount;
+            snapshots[id] = readme;
+            assistObj.addCheckpoint(label, id);
+            return id;
+        }
+
+        function applyEdit(change, text) {
+            var before = readme;
+            saveCheckpoint('Before: ' + change);
+            readme = text;
+            assistObj.addDiff({ path: 'README.md', before: before, after: readme });
+        }
+
+        async function onPromptRequest(args) {
+            if (!assistObj) {
+                return;
+            }
+            abortController = new AbortController();
+            var prompt = (args.prompt || '').toLowerCase();
+            if (prompt.indexOf('title') !== -1 || prompt.indexOf('features') !== -1) {
+                applyEdit('rewrite the title', 'Trailhop\n\nFind hiking trails near you, plan routes with friends and track your progress.');
+                applyEdit('add a features list', readme + '\n\nFeatures\n- Nearby trail search\n- Shared route planning\n- Progress tracking');
+            } else if (prompt.indexOf('friend') !== -1) {
+                applyEdit('make the README friendlier', 'Welcome to Trailhop\n\nTrailhop is a friendly way to find hiking trails near you, plan routes with friends and track your progress.');
+            }
+            var response = await getAIResponse(args);
+            if (response) {
+                assistObj.addCheckpoint('Response ready');
+                assistObj.addPromptResponse(response);
+            }
+            assistObj.promptSuggestions = suggestions;
+        }
+
+        function onCheckpointRestore(args) {
+            if (!args || snapshots[args.checkpointId] === undefined) {
+                if (args) {
+                    args.cancel = true;
+                }
+                return;
+            }
+            readme = snapshots[args.checkpointId];
+        }
+
+        async function getAIResponse(args) {
+            try {
+                const userID = await window.fingerPrint();
+                if (!userID) {
+                    return 'Failed to generate user ID. Please try again later.';
+                }
+                const response = await fetch(baseURL + '/api/AI/Stream', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authentication': userID },
+                    body: JSON.stringify({ message: args.prompt }),
+                    signal: abortController.signal
+                });
+                if (!response.ok) {
+                    return 'We could not reach the AI service; please try again later.';
+                }
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    fullText += decoder.decode(value, { stream: true });
+                }
+                return fullText;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+                return 'We could not reach the AI service; please try again later.';
+            }
+        }
+
+        function stopAIResponse() {
+            if (abortController) {
+                abortController.abort();
+            }
+        }
+    </script>
+    <script id="bannerContent" type="text/x-jsrender">
+        <div class="banner-content">
+            <div class="e-icons e-redo"></div>
+            <h3>Checkpoints</h3>
+            <i>A restore point is saved before each README edit. Restore puts the document back.</i>
+        </div>
+    </script>
+}
+
+<style>
+    .checkpoints-aiassistview {
+        height: 620px;
+        width: 70vw;
+        margin: 0 auto;
+    }
+    .checkpoints-aiassistview .banner-content .e-redo:before {
+        font-size: 35px;
+    }
+    @@media only screen and (max-width: 750px) {
+        .checkpoints-aiassistview {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Meta {
+    <meta name="description" content="This example demonstrates checkpoints in the ASP.NET Core AI AssistView control." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates checkpoints. A restore point is recorded before each README edit, and Restore puts the document back.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p><code>showCheckpoints</code> shows restore points. <code>addCheckpoint</code> records one before each edit, <code>addDiff</code> shows the README change, and <code>checkpointRestore</code> puts the document back. <code>conversationStorage</code> set to <code>Memory</code> keeps the conversation for the session.</p>
+        <p><b>Checkpoint details</b></p>
+        <ul>
+            <li><code>showCheckpoints</code> is <code>false</code> by default. Set it to <code>true</code> to show checkpoint markers with a Restore button in the responses.</li>
+            <li>Each prompt creates a restore point for the conversation. <code>addCheckpoint(label, checkpointId)</code> adds a named restore point inside a response, and <code>addDiff</code> shows the change that was made.</li>
+            <li>Select <b>Restore</b> on a marker, send <code>/rewind</code>, or press <kbd>Esc</kbd> twice with an empty prompt box to open the checkpoint history. Restore is disabled while a response is running.</li>
+            <li><code>checkpointRestore</code> fires before a restore. Write the saved data back there, or set <code>args.cancel</code> to <code>true</code> to keep the current data.</li>
+            <li><code>restoreCheckpoint(checkpointId)</code> restores a checkpoint from code.</li>
+        </ul>
+    </div>
+}

@@ -1,0 +1,236 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.RichTextEditorUI.EventsModel
+
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    <div class="col-lg-3 property-section events-trace">
+        <table id="property" title="Event Trace">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="eventarea" style="height: 245px;overflow: auto">
+                            <span class="EventLog" id="EventLog" style="word-break: normal;"></span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="evtbtn" style="padding-bottom: 10px">
+                            <ejs-button id="clear" content="Clear" isPrimary="true"></ejs-button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-lg-9 control-section events-editor">
+        <div class="content-wrapper">
+            <ejs-richtexteditorui id="editor" created="onCreated" destroyed="onDestroyed" focus="onFocus" blur="onBlur" change="onChange"
+                                  beforeCommandExecute="onBeforeCommandExecute" commandExecuted="onCommandExecuted" beforeKeyAction="onBeforeKeyAction"
+                                  beforeDialogOpen="onBeforeDialogOpen" beforeDialogClose="onBeforeDialogClose"
+                                  beforeFileUpload="onBeforeFileUpload" beforeFileDrop="onBeforeFileDrop" resizeStart="onResizeStart" resizing="onResizing"
+                                  resizeStop="onResizeStop" fileSelected="onFileSelected" fileUploading="onFileUploading" fileUploadSuccess="onFileUploadSuccess"
+                                  fileUploadFailed="onFileUploadFailed" fileRemoving="onFileRemoving" beforePasteCleanup="onBeforePasteCleanup"
+                                  afterPasteCleanup="onAfterPasteCleanup" extensions="@Model.Extensions">
+                <e-richtexteditorui-toolbarsettings items="@Model.ToolbarItems" itemClicked="onItemClicked"></e-richtexteditorui-toolbarsettings>
+                <e-richtexteditorui-slashcommandsettings itemSelect="onSlashCommandItemSelect"></e-richtexteditorui-slashcommandsettings>
+                <e-richtexteditorui-imagesettings uploadUrl="https://services.syncfusion.com/aspnet/production/api/RichTextEditor/SaveFile" removeUrl="https://services.syncfusion.com/aspnet/production/api/RichTextEditor/DeleteFile" imageUrl="https://services.syncfusion.com/aspnet/production/RichTextEditor/"></e-richtexteditorui-imagesettings>
+            </ejs-richtexteditorui>
+        </div>
+    </div>
+
+    <style>
+        .events-trace {
+            float: right;
+        }
+        .events-editor {
+            float: left;
+        }
+        #EventLog b {
+            color: #018607;
+        }
+
+        .material3-dark #EventLog b,
+        .fluent-dark #EventLog b,
+        .bootstrap5-dark #EventLog b,
+        .bootstrap5\.3-dark #EventLog b,
+        .bootstrap-dark #EventLog b,
+        .tailwind-dark #EventLog b,
+        .tailwind3-dark #EventLog b,
+        .highcontrast #EventLog b,
+        .material-dark #EventLog b,
+        .fabric-dark #EventLog b {
+            color: #21A32E;
+        }
+        #EventLog hr {
+            margin: 1px 10px 1px 0px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the events of the ASP.NET Core Modern Rich Text Editor control. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates the events that trigger on every action of the Rich Text Editor UI. The event details are
+            showcased in the event trace panel.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>The Rich Text Editor UI triggers the events based on its actions.
+            The events can be used as an extension point to perform custom operations. Each event is bound
+            as an attribute of the <code>ejs-richtexteditorui</code> tag helper.</p>
+        <ul>
+            <li><code>created</code> - Triggers when the control is created. The event arguments are of type
+                <code>CreatedEventArgs</code>.</li>
+            <li><code>destroyed</code> - Triggers when the control is destroyed. The event arguments are of type
+                <code>DestroyedEventArgs</code>.</li>
+            <li><code>focus</code> - Triggers when the editor is in focus. The event arguments are of type
+                <code>FocusEventArgs</code>.</li>
+            <li><code>blur</code> - Triggers when focused out of the editor. The event arguments are of type
+                <code>BlurEventArgs</code>.</li>
+            <li><code>change</code> - Triggers when the content of the editor is changed. The event arguments are of type
+                <code>ChangeEventArgs</code>.</li>
+            <li><code>beforeCommandExecute</code> - Triggers before every command runs. The event arguments are of type
+                <code>BeforeCommandExecuteEventArgs</code>.</li>
+            <li><code>commandExecuted</code> - Triggers after every command that ran, with its status. The event arguments are of type
+                <code>CommandExecutedEventArgs</code>.</li>
+            <li><code>beforeKeyAction</code> - Triggers before the editor handles Enter, Backspace or Delete. The event arguments are of type
+                <code>BeforeKeyActionEventArgs</code>.</li>
+            <li><code>beforeDialogOpen</code> - Triggers before a built-in dialog is opened. The event arguments are of type
+                <code>BeforeDialogOpenEventArgs</code>.</li>
+            <li><code>beforeDialogClose</code> - Triggers before a built-in dialog is closed. The event arguments are of type
+                <code>BeforeDialogCloseEventArgs</code>.</li>
+            <li><code>beforeFileUpload</code> - Triggers before a file is uploaded. The event arguments are of type
+                <code>BeforeFileUploadEventArgs</code>.</li>
+            <li><code>beforeFileDrop</code> - Triggers when a file is dropped into the editor. The event arguments are of type
+                <code>BeforeFileDropEventArgs</code>.</li>
+            <li><code>fileSelected</code> - Triggers when a file is selected for upload. The event arguments are of type
+                <code>FileSelectedEventArgs</code>.</li>
+            <li><code>fileUploading</code> - Triggers when the selected file begins to upload. The event arguments are of type
+                <code>FileUploadingEventArgs</code>.</li>
+            <li><code>fileUploadSuccess</code> - Triggers when the file is successfully uploaded. The event arguments are of type
+                <code>FileUploadSuccessEventArgs</code>.</li>
+            <li><code>fileUploadFailed</code> - Triggers when there is an error during the file upload. The event arguments are of type
+                <code>FileUploadFailedEventArgs</code>.</li>
+            <li><code>fileRemoving</code> - Triggers when the selected file is removed. The event arguments are of type
+                <code>FileRemovingEventArgs</code>.</li>
+            <li><code>itemSelect</code> - Triggers when an item is selected from the Slash Command menu, configured with the
+                <code>e-richtexteditorui-slashcommandsettings</code> tag helper. The event arguments are of type <code>SlashCommandItemSelectArgs</code>.</li>
+            <li><code>itemClicked</code> - Triggers when a toolbar item is clicked, configured with the
+                <code>e-richtexteditorui-toolbarsettings</code> tag helper. The event arguments are of type
+                <code>ToolbarItemClickedEventArgs</code>.</li>
+            <li><code>resizeStart</code> - Triggers when the resize operation starts. The event arguments are of type
+                <code>ResizeStartEventArgs</code>.</li>
+            <li><code>resizing</code> - Triggers continuously while the editor is being resized. The event arguments are of type
+                <code>ResizingEventArgs</code>.</li>
+            <li><code>resizeStop</code> - Triggers when the resize operation is completed. The event arguments are of type
+                <code>ResizeStopEventArgs</code>.</li>
+            <li><code>beforePasteCleanup</code> - Triggers before the pasted content is cleaned up. The event arguments are of type
+                <code>BeforePasteCleanupEventArgs</code>.</li>
+            <li><code>afterPasteCleanup</code> - Triggers after the pasted content is cleaned up. The event arguments are of type
+                <code>AfterPasteCleanupEventArgs</code>.</li>
+        </ul>
+        <p><b>Enabling Extensions</b></p>
+        <p>The above features are provided as extensions and have to be included in your application. To use them,
+            add the required extensions to the <code>extensions</code> property of the editor. This sample uses the
+            <code>EditorExtension.Standard</code> extension, which bundles the everyday built-in extensions, or you can list the
+            individual extensions, for example <code>EditorExtension.Image</code> and <code>EditorExtension.Link</code>.
+        </p>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        document.getElementById('clear').onclick = function () {
+            document.getElementById('EventLog').innerHTML = '';
+        };
+
+        function appendElement(html) {
+            var span = document.createElement('span');
+            span.innerHTML = html;
+            var log = document.getElementById('EventLog');
+            log.insertBefore(span, log.firstChild);
+        }
+
+        function onCreated() {
+            appendElement('Rich Text Editor UI <b>create</b> event called<hr>');
+        }
+        function onDestroyed() {
+            appendElement('Rich Text Editor UI <b>destroyed</b> event called<hr>');
+        }
+        function onFocus() {
+            appendElement('Rich Text Editor UI <b>focus</b> event called<hr>');
+        }
+        function onBlur() {
+            appendElement('Rich Text Editor UI <b>blur</b> event called<hr>');
+        }
+        function onBeforeCommandExecute(args) {
+            appendElement('<b>' + args.command + '</b> command is about to execute<hr>');
+        }
+        function onCommandExecuted(args) {
+            appendElement('<b>' + args.command + '</b> command is executed with status <b>' + args.status + '</b><hr>');
+        }
+        function onBeforeKeyAction(args) {
+            appendElement('<b>' + args.key + '</b> key action is about to run<hr>');
+        }
+        function onChange() {
+            appendElement('Rich Text Editor UI <b>change</b> event called<hr>');
+        }
+        function onItemClicked(args) {
+            appendElement('Rich Text Editor UI <b>toolbar click</b> event called (itemId: ' + args.itemId + ')<hr>');
+        }
+        function onBeforeDialogOpen() {
+            appendElement('Rich Text Editor UI <b>beforeDialogOpen</b> event called<hr>');
+        }
+        function onBeforeDialogClose() {
+            appendElement('Rich Text Editor UI <b>beforeDialogClose</b> event called<hr>');
+        }
+        function onBeforeFileUpload() {
+            appendElement('Rich Text Editor UI <b>beforeFileUpload</b> event called<hr>');
+        }
+        function onBeforeFileDrop() {
+            appendElement('Rich Text Editor UI <b>beforeFileDrop</b> event called<hr>');
+        }
+        function onSlashCommandItemSelect() {
+            appendElement('Rich Text Editor UI <b>slashCommandItemSelect</b> event called<hr>');
+        }
+        function onFileSelected() {
+            appendElement('Rich Text Editor UI <b>fileSelected</b> event called<hr>');
+        }
+        function onFileUploading() {
+            appendElement('Rich Text Editor UI <b>fileUploading</b> event called<hr>');
+        }
+        function onFileUploadSuccess() {
+            appendElement('Rich Text Editor UI <b>fileUploadSuccess</b> event called<hr>');
+        }
+        function onFileUploadFailed() {
+            appendElement('Rich Text Editor UI <b>fileUploadFailed</b> event called<hr>');
+        }
+        function onFileRemoving() {
+            appendElement('Rich Text Editor UI <b>fileRemoving</b> event called<hr>');
+        }
+        function onResizeStart() {
+            appendElement('Rich Text Editor UI <b>resizeStart</b> event called<hr>');
+        }
+        function onResizing() {
+            appendElement('Rich Text Editor UI <b>resizing</b> event called<hr>');
+        }
+        function onResizeStop() {
+            appendElement('Rich Text Editor UI <b>resizeStop</b> event called<hr>');
+        }
+        function onBeforePasteCleanup() {
+            appendElement('Rich Text Editor UI <b>beforePasteCleanup</b> event called<hr>');
+        }
+        function onAfterPasteCleanup() {
+            appendElement('Rich Text Editor UI <b>afterPasteCleanup</b> event called<hr>');
+        }
+    </script>
+}

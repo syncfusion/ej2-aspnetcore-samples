@@ -1,0 +1,52 @@
+@page
+@using EJ2CoreSampleBrowser.Models
+@using Syncfusion.EJ2.Gantt
+
+@section ControlsSection {
+    <div class="control-section">
+        <div class="content-wrapper">
+            <ejs-gantt id="RollupTask" dataSource="@GanttData.RollupTaskData()" height="650px"
+                rowHeight="50" taskbarHeight="25" showRollups="true" treeColumnIndex="1"
+                projectStartDate="03/01/2026" projectEndDate="03/31/2026">
+                <e-gantt-taskfields id="TaskID" name="TaskName" parentID="ParentID" startDate="StartDate"
+                    duration="Duration" dependency="Predecessor" progress="Progress" milestone="Milestone"
+                    isRollup="IsRollup" expandState="IsExpanded">
+                </e-gantt-taskfields>
+                <e-gantt-columns>
+                    <e-gantt-column field="TaskID" width="80"></e-gantt-column>
+                    <e-gantt-column field="TaskName" headerText="Name" width="250"></e-gantt-column>
+                    <e-gantt-column field="IsRollup" headerText="Rollup" width="80"></e-gantt-column>
+                    <e-gantt-column field="StartDate"></e-gantt-column>
+                    <e-gantt-column field="Duration"></e-gantt-column>
+                </e-gantt-columns>
+                <e-gantt-splittersettings columnIndex="3"></e-gantt-splittersettings>
+                <e-gantt-labelsettings taskLabel="${Progress}%" rightLabel="TaskName"></e-gantt-labelsettings>
+            </ejs-gantt>
+        </div>
+    </div>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates the Rollup Tasks feature, which displays selected child tasks and milestones on their parent taskbar.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>Rollup rendering gives a consolidated view of selected project activities while preserving the task hierarchy. Set <code>showRollups</code> to <code>true</code> and map the <code>isRollup</code> task field to choose child activities for rollup display.</p>
+        <p>More information on the Essential<sup>®</sup> ASP.NET Core Gantt Chart can be found in the <a target="_blank" href="https://ej2.syncfusion.com/aspnetcore/documentation/gantt/managing-tasks/taskbar">Gantt Chart</a> documentation.</p>
+        <br />
+        <p>Looking for the full ASP.NET Core Gantt Chart component overview, features, pricing, and documentation? Visit the <a target="_blank" href="https://www.syncfusion.com/gantt-sdk/aspnet-core-gantt-chart">ASP.NET Core Gantt Chart</a> page.</p>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates rollup tasks in the ASP.NET Core Gantt control." />
+}
+@section Title {
+    <title>ASP.NET Core Gantt Rollup Tasks Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class="sb-sample-text">Example of Rollup Tasks in ASP.NET Core Gantt Control</h1>
+}

@@ -1,0 +1,424 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.EmojiPicker.ChatUIModel
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    <div class="control-section">
+        <script id="chatMessageTemplate" type="text/x-jsrender">
+            ${getMessageMarkup(message)}
+        </script>
+        <script id="chatFooterTemplate" type="text/x-template">
+            <div class="chat-custom-footer">
+                <button id="chat-composer-emoji" class="chat-composer-emoji e-btn" type="button" aria-label="Insert emoji"></button>
+                <textarea id="chat-composer-input" class="chat-composer-input e-input" rows="1" placeholder="Type a message" aria-label="Type a message"></textarea>
+                <button id="chat-composer-send" class="e-btn e-primary chat-composer-send" type="button" aria-label="Send message">
+                    <span class="e-icons e-send"></span>
+                </button>
+            </div>
+        </script>
+        <div class="chat-ui-reactions-section">
+            <ejs-chatui id="chat-ui-reactions" headerText="Design Community" showTimeStamp=true footerTemplate="#chatFooterTemplate" messageTemplate="#chatMessageTemplate" created="onChatCreated">
+                <e-chatui-user id="user1" user="You"></e-chatui-user>
+                <e-chatui-messagetoolbarsettings items="@Model.MessageToolbarItems" itemClicked="onMessageToolbarItemClicked"></e-chatui-messagetoolbarsettings>
+                <e-chatui-messages>
+                    @foreach (var message in Model.ChatMessages)
+                    {
+                        <e-chatui-message id="@message.Id" text="@message.Text" author="@message.Author" timeStamp="@message.TimeStamp"></e-chatui-message>
+                    }
+                </e-chatui-messages>
+            </ejs-chatui>
+        </div>
+    </div>
+}
+
+<style>
+    .chat-ui-reactions-section { display: flex; justify-content: center; }
+    #chat-ui-reactions {
+        width: 100%; max-width: 1220px; height: 560px;
+        border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;
+    }
+    #chat-ui-reactions .chat-message-layout {
+        display: flex; align-items: flex-end; gap: 10px;
+        width: 100%; box-sizing: border-box; padding: 4px 0 14px;
+    }
+    #chat-ui-reactions .chat-message-layout.is-own { justify-content: flex-end; }
+    #chat-ui-reactions .chat-avatar-wrapper {
+        position: relative; flex: 0 0 40px;
+        width: 40px; height: 40px; margin-bottom: 12px;
+    }
+    #chat-ui-reactions .chat-message-avatar {
+        display: block; width: 40px; height: 40px;
+        border-radius: 50%; object-fit: cover;
+    }
+    #chat-ui-reactions .chat-avatar-status {
+        position: absolute; right: -1px; bottom: -1px;
+        width: 12px; height: 12px; border: 2px solid #fff;
+        border-radius: 50%; box-sizing: content-box;
+    }
+    #chat-ui-reactions .chat-avatar-status.online { background: #16a34a; }
+    #chat-ui-reactions .chat-avatar-status.busy { background: #e05245; }
+    #chat-ui-reactions .chat-message-main {
+        display: flex; flex-direction: column; align-items: flex-start;
+        min-width: 0; max-width: calc(100% - 50px);
+    }
+    #chat-ui-reactions .is-own .chat-message-main {
+        align-items: flex-end; max-width: 80%;
+    }
+    #chat-ui-reactions .chat-message-meta {
+        display: flex; align-items: center; gap: 6px;
+        min-height: 22px; margin: 0 0 4px;
+        font-size: 13px; line-height: 20px;
+    }
+    #chat-ui-reactions .chat-message-author { color: #5146e5; font-weight: 500; }
+    #chat-ui-reactions .chat-message-time {
+        color: #555; font-size: 12px; white-space: nowrap;
+    }
+    #chat-ui-reactions .is-own .chat-message-meta {
+        justify-content: flex-end; width: 100%;
+    }
+    #chat-ui-reactions .chat-message-bubble {
+        position: relative; display: block; width: fit-content;
+        min-width: 280px; max-width: 385px; box-sizing: border-box;
+        padding: 9px 12px 20px; border-radius: 12px;
+        background: #f1f2f4; color: #171717;
+    }
+    #chat-ui-reactions .is-own .chat-message-bubble { background: #e1e7ff; }
+    #chat-ui-reactions .chat-message-text {
+        font-size: 16px; line-height: 1.45;
+        white-space: normal; overflow-wrap: anywhere;
+    }
+    #chat-ui-reactions .chat-reaction-bar {
+        position: absolute; left: 10px; bottom: -14px; z-index: 5;
+        display: flex; align-items: center; gap: 5px;
+        width: max-content; max-width: calc(100% - 20px);
+        min-height: 30px; margin: 0; padding: 0; overflow: visible;
+    }
+    #chat-ui-reactions .is-own .chat-reaction-bar { right: 10px; left: auto; }
+    #chat-ui-reactions .chat-reaction-chip {
+        display: inline-flex; align-items: center; justify-content: center;
+        gap: 5px; min-width: 44px; height: 30px; padding: 0 9px;
+        border: 1px solid #d5d5d5; border-radius: 18px;
+        background: #fff; color: #333; cursor: pointer;
+        font-size: 13px; line-height: 1; white-space: nowrap;
+        box-sizing: border-box;
+    }
+    #chat-ui-reactions .chat-reaction-chip:hover { background: #f5f5f5; }
+
+    #chat-ui-reactions .chat-reaction-chip.e-pressed {
+        background: #e9edff; border-color: #635bff;
+    }
+
+    #chat-ui-reactions .chat-reaction-emoji { font-size: 16px; line-height: 1; }
+    #chat-ui-reactions .chat-reaction-count { font-size: 12px; }
+    #chat-ui-reactions .chat-reaction-icon {
+        position: relative; display: inline-flex;
+        align-items: center; justify-content: center;
+        width: 20px; height: 20px; font-size: 19px;
+        font-family: Arial, sans-serif; font-style: normal;
+    }
+    #chat-ui-reactions .chat-reaction-icon::before {
+        content: '\263A'; line-height: 1;
+    }
+    #chat-ui-reactions .chat-reaction-icon::after {
+        content: '+'; position: absolute; right: -3px; bottom: -2px;
+        display: flex; align-items: center; justify-content: center;
+        width: 10px; height: 10px; border: 1px solid currentColor;
+        border-radius: 50%; background: #fff;
+        font-size: 9px; font-weight: 600; line-height: 1;
+    }
+    #chat-ui-reactions .chat-reaction-toolbar-item {
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    #chat-ui-reactions .e-footer {
+        display: block !important; width: 100%; min-width: 0;
+        padding: 12px 14px; box-sizing: border-box;
+    }
+    #chat-ui-reactions .chat-custom-footer {
+        display: flex; align-items: center; gap: 8px;
+        width: 100%; padding: 8px 12px; box-sizing: border-box;
+    }
+    #chat-ui-reactions .chat-composer-emoji {
+        display: inline-flex; align-items: center; justify-content: center;
+        flex: 0 0 38px; width: 38px; height: 40px;
+    }
+    #chat-ui-reactions .chat-composer-emoji:hover { background: #f5f7fa; }
+    #chat-ui-reactions .chat-composer-emoji .e-icons { font-size: 22px; }
+    #chat-ui-reactions .chat-custom-footer textarea.chat-composer-input {
+        flex: 1; min-width: 0; width: 100%;
+        height: 40px; min-height: 40px; max-height: 40px;
+        resize: none; overflow-y: auto; margin: 0;
+        padding: 9px 13px; border: 1px solid #d0d0d0;
+        border-radius: 22px; font: inherit;
+        line-height: 20px; box-sizing: border-box;
+    }
+    #chat-ui-reactions .chat-custom-footer textarea.chat-composer-input:focus {
+        outline: none; border-color: #635bff;
+    }
+    #chat-ui-reactions .chat-custom-footer .chat-composer-send {
+        display: inline-flex; align-items: center; justify-content: center;
+        flex: 0 0 40px; height: 36px; padding: 0;
+        border: none; border-radius: 6px;
+        background: #5146e5; color: #fff;
+    }
+    #chat-ui-reactions .chat-custom-footer .chat-composer-send:hover {
+        background: #4035d1;
+    }
+    #chat-ui-reactions .chat-custom-footer .chat-composer-send .e-icons {
+        font-size: 20px; color: #fff;
+    }
+    .chat-reaction-picker-anchor {
+        position: fixed; width: 1px; height: 1px;
+        z-index: 10000; pointer-events: none;
+    }
+    @@media screen and (max-width: 600px) {
+        #chat-ui-reactions { height: 520px; }
+        #chat-ui-reactions .chat-message-main { max-width: calc(100% - 50px); }
+        #chat-ui-reactions .chat-message-bubble {
+            min-width: 0; max-width: 100%;
+        }
+        #chat-ui-reactions .is-own .chat-message-main { max-width: 85%; }
+        #chat-ui-reactions .e-footer { padding: 8px; }
+        #chat-ui-reactions .chat-custom-footer {
+            grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 7px;
+        }
+        #chat-ui-reactions .chat-composer-emoji {
+            width: 48px; min-width: 48px; height: 48px;
+        }
+        #chat-ui-reactions .chat-custom-footer textarea.chat-composer-input {
+            height: 48px; min-height: 48px; max-height: 48px;
+            padding: 0 14px;
+        }
+        #chat-ui-reactions .chat-custom-footer .chat-composer-send {
+            width: 48px; min-width: 48px; height: 48px;
+        }
+    }
+</style>
+
+@section PreScripts {
+<script>
+    var currentUser = { id: 'user1', user: 'You' };
+    var michale = { id: 'user3', user: 'Michale Suyama', avatarUrl: '../css/emojipicker/images/5.png' };
+    var reactionState = {
+        'message-1': { '👍': { count: 2, mine: false }, '🎉': { count: 1, mine: false } },
+        'message-2': {},
+        'message-3': { '❤️': { count: 1, mine: true } },
+        'message-4': {}
+    };
+    var nextMessageId = 5;
+    var inputStart = 0;
+    var inputEnd = 0;
+    var activeMessageId = '';
+    var chatUI, input, composerPicker, reactionPicker, reactionAnchor, chatElement;
+
+    function onMessageToolbarItemClicked(args) {
+        if (!args.item || args.item.cssClass !== 'chat-reaction-toolbar-item' || !args.message) {
+            return;
+        }
+        activeMessageId = String(args.message.id);
+        args.cancel = true;
+        openReactionPicker(args.event);
+    }
+
+    function onChatCreated() {
+        chatElement = document.getElementById('chat-ui-reactions');
+        chatUI = ej.base.getInstance(chatElement, ejs.interactivechat.ChatUI);
+        setupComposer();
+        setupReactionPicker();
+        chatElement.addEventListener('click', function (event) {
+            var chip = event.target.closest('.chat-reaction-chip');
+            if (!chip) {
+                return;
+            }
+            var bar = chip.closest('.chat-reaction-bar');
+            var messageId = bar && bar.getAttribute('data-message-id');
+            var emoji = chip.getAttribute('data-emoji');
+            if (messageId && emoji) {
+                toggleReaction(messageId, emoji);
+            }
+        });
+    }
+
+    function getMessageMarkup(message) {
+        var author = message.author;
+        var messageId = String(message.id);
+        var isOwn = author.id === currentUser.id;
+        var timeStamp = message.timeStamp instanceof Date ? message.timeStamp : new Date(message.timeStamp);
+        var timeText = timeStamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        var avatar = isOwn ? '' :
+            '<div class="chat-avatar-wrapper">' +
+                '<img class="chat-message-avatar" src="' + escapeHtml(author.avatarUrl || '') + '" alt="' + escapeHtml(author.user) + '">' +
+                '<span class="chat-avatar-status ' + (author.id === michale.id ? 'online' : 'busy') + '"></span>' +
+            '</div>';
+        var meta = '<div class="chat-message-meta">' +
+                (isOwn ? '' : '<span class="chat-message-author">' + escapeHtml(author.user) + '</span>') +
+                '<span class="chat-message-time">' + escapeHtml(timeText) + '</span>' +
+            '</div>';
+        return '<div class="chat-message-layout' + (isOwn ? ' is-own' : '') + '">' +
+            avatar +
+            '<div class="chat-message-main">' + meta +
+                '<div class="chat-message-bubble">' +
+                    '<div class="chat-message-text">' + escapeHtml(message.text || '') + '</div>' +
+                    '<div class="chat-reaction-bar" data-message-id="' + escapeHtml(messageId) + '">' + getReactionMarkup(messageId) + '</div>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+    }
+
+    function setupComposer() {
+        input = document.getElementById('chat-composer-input');
+        var sendButton = document.getElementById('chat-composer-send');
+        composerPicker = new ejs.emojipicker.EmojiPicker({
+            enablePersistence: true,
+            select: function (args) {
+                insertAtCaret(args.item.value);
+                input.focus();
+            },
+            close: function () { input.focus(); }
+        });
+        composerPicker.appendTo('#chat-composer-emoji');
+        ['click', 'keyup', 'select', 'input', 'blur'].forEach(function (name) {
+            input.addEventListener(name, saveSelection);
+        });
+        sendButton.addEventListener('click', sendMessage);
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+
+    function saveSelection() {
+        inputStart = input.selectionStart;
+        inputEnd = input.selectionEnd;
+    }
+
+    function insertAtCaret(value) {
+        input.setRangeText(value, inputStart, inputEnd, 'end');
+        saveSelection();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function sendMessage() {
+        var text = input.value.trim();
+        if (!text) {
+            input.focus();
+            return;
+        }
+        var messageId = 'message-' + nextMessageId++;
+        reactionState[messageId] = {};
+        chatUI.addMessage({ id: messageId, author: currentUser, text: text, timeStamp: new Date() });
+        input.value = '';
+        inputStart = inputEnd = 0;
+        input.focus();
+    }
+
+    function setupReactionPicker() {
+        reactionAnchor = document.createElement('div');
+        reactionAnchor.className = 'chat-reaction-picker-anchor';
+        document.body.appendChild(reactionAnchor);
+        reactionPicker = new ejs.emojipicker.EmojiPicker({
+            showButton: false,
+            enableSearch: false,
+            showRecent: false,
+            popupWidth: 260,
+            popupHeight: 250,
+            select: function (args) {
+                if (activeMessageId) {
+                    addReaction(activeMessageId, args.item.value);
+                }
+                reactionPicker.hide();
+                activeMessageId = '';
+            }
+        });
+        reactionPicker.appendTo(reactionAnchor);
+    }
+
+    function openReactionPicker(event) {
+        var target = event && event.target;
+        var toolbarButton = target && target.closest('.e-toolbar-item, .e-btn');
+        var rect = toolbarButton ? toolbarButton.getBoundingClientRect() : chatElement.getBoundingClientRect();
+        reactionAnchor.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 270)) + 'px';
+        reactionAnchor.style.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 100)) + 'px';
+        reactionPicker.show();
+    }
+
+    function addReaction(messageId, emoji) {
+        var reactions = reactionState[messageId] || (reactionState[messageId] = {});
+        var entry = reactions[emoji] || (reactions[emoji] = { count: 0, mine: false });
+        if (entry.mine) {
+            return;
+        }
+        entry.count++;
+        entry.mine = true;
+        renderReactionBar(messageId);
+    }
+
+    function toggleReaction(messageId, emoji) {
+        var reactions = reactionState[messageId];
+        var entry = reactions && reactions[emoji];
+        if (!entry) {
+            return;
+        }
+        entry.mine ? entry.count-- : entry.count++;
+        entry.mine = !entry.mine;
+        if (entry.count <= 0) {
+            delete reactions[emoji];
+        }
+        renderReactionBar(messageId);
+    }
+
+    function renderReactionBar(messageId) {
+        var bar = chatElement.querySelector('.chat-reaction-bar[data-message-id="' + messageId + '"]');
+        if (bar) {
+            bar.innerHTML = getReactionMarkup(messageId);
+        }
+    }
+
+    function getReactionMarkup(messageId) {
+        var reactions = reactionState[messageId] || {};
+        return Object.keys(reactions).map(function (emoji) {
+            var count = reactions[emoji].count;
+            var mine = reactions[emoji].mine;
+            return '<button type="button" class="chat-reaction-chip' + (mine ? ' e-pressed' : '') + '"' +
+                ' data-emoji="' + escapeHtml(emoji) + '" aria-pressed="' + mine + '"' +
+                ' aria-label="' + escapeHtml(emoji) + ', ' + count + ' reactions' + (mine ? ', you reacted' : '') + '">' +
+                '<span class="chat-reaction-emoji">' + escapeHtml(emoji) + '</span>' +
+                '<span class="chat-reaction-count">' + count + '</span>' +
+                '</button>';
+        }).join('');
+    }
+
+    function escapeHtml(value) {
+        return value.replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+</script>
+}
+
+@section Meta{
+    <meta name="description" content="This example demonstrates integrating the ASP.NET Core Emoji Picker with Chat UI to insert emojis and add message reactions. Explore here for more details." />
+}
+@section ActionDescription{
+<div id="action-description">
+    <p>This sample demonstrates integrating the Syncfusion Emoji Picker with Chat UI. Users can insert emojis into messages and add reactions through the message toolbar.</p>
+</div>
+}
+@section Description{
+<div id="description">
+    <p>The Emoji Picker is integrated into the Chat UI message composer, allowing users to insert emojis at the input caret. The message toolbar includes an emoji action that opens the default Emoji Picker. Selecting an emoji adds a reaction to the corresponding message, while clicking an existing reaction toggles the current user's reaction.</p>
+</div>
+}
+@section Title{
+    <title>ASP.NET Core Emoji Picker Chat UI Integration Example - Syncfusion Demos </title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Chat UI Integration in ASP.NET Core Emoji Picker Control</h1>
+}
+@section CustomCanonicalURL{
+    <link rel="canonical" href="https://www.syncfusion.com/aspnet-core-ui-controls/emoji-picker" />
+}

@@ -1,0 +1,180 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Grid.FlashCellLiveModel
+@{
+    ViewData["Title"] = "FlashCellLive";
+}
+@section ControlsSection{
+    <style>
+        #flash-cell-live-container {
+            display: flex;
+            margin-bottom: 7px;
+        }
+        #flash-cell-live-container label {
+            font-size: 15px;
+            margin-right: 8px;
+        } 
+        .material3 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .material3-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .tailwind3 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .tailwind3-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper {
+            margin: -1.25px 0 0;
+        }
+        .bootstrap5\.3 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .bootstrap5\.3-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .fluent2 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .fluent2-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .fluent2-highcontrast #flash-cell-live-container .e-switch-wrapper.e-wrapper {
+            margin: 1.5px 0 0;
+        } 
+        .e-bigger.material3 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.material3-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.tailwind3 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.tailwind3-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper {
+            margin: -5.5px 0 0;
+        } 
+        .e-bigger.bootstrap5\.3 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.bootstrap5\.3-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.fluent2 #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.fluent2-dark #flash-cell-live-container .e-switch-wrapper.e-wrapper,
+        .e-bigger.fluent2-highcontrast #flash-cell-live-container .e-switch-wrapper.e-wrapper {
+            margin: -0.5px 0 0;
+        }
+    </style>
+    <div class="control-section" id="flash-cell-live-sample">
+        <div id="flash-cell-live-container">
+            <label for="liveUpdateSwitch">Enable Live Updates</label>
+            <ejs-switch id="liveUpdateSwitch" change="onLiveUpdateChange" checked="true"></ejs-switch>
+        </div>
+        <ejs-grid id="Grid" dataSource="@Model.datasource" created="created" enableHighlightOnDataChange="true" allowPaging="true" height="400" clipMode="EllipsisWithTooltip">
+            <e-grid-highlightsettings flashDuration="1000" fadeDuration="1500"></e-grid-highlightsettings>
+            <e-grid-pagesettings pageSize="20" pageCount="7"></e-grid-pagesettings>
+            <e-grid-columns>
+                <e-grid-column field="SensorID" headerText="Sensor ID" width="100" textAlign="Right" isPrimaryKey="true" enableHighlightOnDataChange="false"></e-grid-column>
+                <e-grid-column field="Location" headerText="Location" width="140" clipMode="EllipsisWithTooltip"></e-grid-column>
+                <e-grid-column field="Temperature" headerText="Temperature (°C)" width="140" textAlign="Right" format="N2" clipMode="EllipsisWithTooltip"></e-grid-column>
+                <e-grid-column field="Pressure" headerText="Pressure" width="100" textAlign="Right" format="N2" clipMode="EllipsisWithTooltip"></e-grid-column>
+                <e-grid-column field="Humidity" headerText="Humidity (%)" width="100" textAlign="Right" format="N0" clipMode="EllipsisWithTooltip"></e-grid-column>
+                <e-grid-column field="Voltage" headerText="Voltage (V)" width="90" textAlign="Right" format="N2" clipMode="EllipsisWithTooltip"></e-grid-column>
+                <e-grid-column field="Current" headerText="Current (A)" width="90" textAlign="Right" format="N2" clipMode="EllipsisWithTooltip"></e-grid-column>
+                <e-grid-column field="SignalStrength" headerText="Signal Strength" width="120" textAlign="Right" format="N0" clipMode="EllipsisWithTooltip"></e-grid-column>
+            </e-grid-columns>
+        </ejs-grid>
+    </div>
+    <script>
+        var liveUpdateTimer;
+        var randomSeed = 2026;
+        function onLiveUpdateChange(args) {
+            if (args.checked && !liveUpdateTimer) {
+                liveUpdateTimer = setInterval(updateRandomCells, 70);
+            } else if (!args.checked && liveUpdateTimer) {
+                clearInterval(liveUpdateTimer);
+                liveUpdateTimer = null;
+            }
+        }
+        function created() {
+            onLiveUpdateChange({ checked: true });
+        }
+ 
+        function getRandomIndex(length) {
+            randomSeed = (randomSeed * 48271) % 2147483647;
+            return randomSeed % length;
+        }
+        function updateRandomCells() {
+            var gridElement = document.getElementById('Grid');
+ 
+            if (!gridElement || !gridElement.ej2_instances || gridElement.ej2_instances.length === 0) {
+                if (liveUpdateTimer !== undefined) {
+                    window.clearInterval(liveUpdateTimer);
+                    liveUpdateTimer = undefined;
+                }
+                return;
+            }
+ 
+            var grid = gridElement.ej2_instances[0];
+            var numericFields = [
+                'Temperature',
+                'Pressure',
+                'Humidity',
+                'Voltage',
+                'Current',
+                'SignalStrength'
+            ];
+            var currentRows = grid.currentViewData;
+            if (!currentRows.length) {
+                return;
+            }
+            var cells = [];
+            for (var rowIndex = 0; rowIndex < currentRows.length; rowIndex++) {
+                for (var fieldIndex = 0; fieldIndex < numericFields.length; fieldIndex++) {
+                    cells.push({
+                        rowIndex: rowIndex,
+                        field: numericFields[fieldIndex]
+                    });
+                }
+            } 
+            for (var index = cells.length - 1; index > 0; index--) {
+                var swapIndex = getRandomIndex(index + 1);
+                var temp = cells[index];
+                cells[index] = cells[swapIndex];
+                cells[swapIndex] = temp;
+            }
+            cells.slice(0, 1).forEach(function (cell) {
+                var record = currentRows[cell.rowIndex];
+                var sensorId = record.SensorID;
+                var field = cell.field;
+                var currentValue = Number(record[field]);
+                var direction = getRandomIndex(2) === 0 ? -1 : 1;
+                var updatedValue;
+                if (cell.field === 'Humidity') {
+                    updatedValue = Math.max(0, Math.min(100, Math.round(currentValue + (3 * direction))));
+                } else if (cell.field === 'SignalStrength') {
+                    updatedValue = Math.round(currentValue + (5 * direction));
+                } else {
+                    var change = getRandomIndex(10) + 1;
+                    updatedValue = Math.round(currentValue + (change * direction));
+                }
+ 
+                var row = grid.getRowByIndex(cell.rowIndex);
+                var columnIndex = grid.getColumnIndexByField(field);
+            
+            if (row && columnIndex >= 0 && row.cells[columnIndex]) {
+                grid.setCellValue(sensorId, field, updatedValue);
+            }
+        });
+                    }
+    </script>
+}
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates automatic cell flashing in the grid, allowing updated values to be identified as data changes in real time.</p>
+    </div>
+}
+@section Meta{
+    <meta name="description" content="This example demonstrates live cell highlighting in the ASP.NET Core Data Grid control." />
+}
+@section Description{
+    <div id="description">
+        <p>
+            Flash cell is enabled by setting the <code><a target="_blank" class="code"
+                href="https://ej2.syncfusion.com/javascript/documentation/api/grid/#enablehighlightondatachange">enableHighlightOnDataChange</a></code>
+            property to <code>true</code>. The highlight animation can be customized using the
+            <code><a target="_blank" class="code"
+                href="https://ej2.syncfusion.com/javascript/documentation/api/grid/#highlightsettings">highlightSettings</a></code>
+            property, which allows you to configure the flash and fade durations applied to highlighted cells.
+        </p>
+        <p>
+            The "Enable Live Updates" switch simulates a real-time data scenario by periodically updating Data Grid values through the
+            <code>setCellValue</code> method. As values change, the Data Grid automatically highlights the modified cells, helping users quickly identify and track updates.
+        </p>
+        <p>
+            More information on cell highlighting can be found in the
+            <a target="_blank" href="https://help.syncfusion.com/grid-sdk/asp-net-core/data-grid/highlight-changes">documentation section</a>.
+        </p>
+    </div>
+}
+@section Title{
+    <title>ASP.NET Core Data Grid Live Cell Highlight Example - Syncfusion Demos</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Live Cell Highlight in ASP.NET Core Data Grid Control</h1>
+}

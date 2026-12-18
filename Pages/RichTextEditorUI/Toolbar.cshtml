@@ -1,0 +1,135 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.RichTextEditorUI.ToolbarModel
+
+@using Syncfusion.EJ2
+
+@section ControlsSection {
+    <div class="col-lg-8 control-section">
+        <div class="control-wrapper">
+            <div class="sample-container">
+                <div class="default-section">
+                    <ejs-richtexteditorui id="editor" value="@Model.Content" height="350px" extensions="@Model.Extensions">
+                        <e-richtexteditorui-toolbarsettings items="@Model.ToolbarItems" type="Expanded" position="Top"></e-richtexteditorui-toolbarsettings>
+                    </ejs-richtexteditorui>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 property-section">
+        <div id="property" title="Properties" class="editor-toolbar-properties">
+            <div class="form-group">
+                <label class="form-label property-label">Toolbar Type</label>
+                <ejs-dropdownlist id="toolbarType" dataSource="@Model.ToolbarTypeData" value="@("Expanded")" popupHeight="200px" floatLabelType="Auto" change="onToolbarTypeChange">
+                    <e-dropdownlist-fields text="text" value="value"></e-dropdownlist-fields>
+                </ejs-dropdownlist>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label property-label">Toolbar Position</label>
+                <ejs-dropdownlist id="toolbarPosition" dataSource="@Model.ToolbarPositionData" value="@("Top")" popupHeight="150px" floatLabelType="Auto" change="onToolbarPositionChange">
+                    <e-dropdownlist-fields text="text" value="value"></e-dropdownlist-fields>
+                </ejs-dropdownlist>
+            </div>
+
+            <div class="form-group">
+                <ejs-checkbox id="float" checked="true" label="Enable Floating" change="onFloatChange"></ejs-checkbox>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .editor-toolbar-properties div {
+            padding-left: 0px;
+        }
+
+        #toolbarType,
+        #toolbarPosition {
+            width: 100%;
+        }
+    </style>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the toolbar configurations in ASP.NET Core Modern Rich Text Editor control. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>
+            This sample demonstrates the different toolbar configurations of the
+            Rich Text Editor UI component. Use the dropdown controls to change the
+            toolbar type and position dynamically.
+        </p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>
+            The Rich Text Editor UI toolbar can be configured using the
+            <code>e-richtexteditorui-toolbarsettings</code> tag helper. The toolbar supports different
+            types and positions:
+        </p>
+
+        <ul>
+            <li>
+                <code>Toolbar Type</code> - Controls how toolbar items are displayed (<code>type</code> property):
+                <ul>
+                    <li>
+                        <code>Expanded</code>: Hides overflowing items in the next
+                        row, with an expand arrow to view them.
+                    </li>
+                    <li>
+                        <code>MultiRow</code>: Automatically wraps items to the next row.
+                    </li>
+                    <li>
+                        <code>Scrollable</code>: Displays all items in a single row
+                        with horizontal scrolling.
+                    </li>
+                </ul>
+            </li>
+
+            <li>
+                <code>Toolbar Position</code> - Controls where the toolbar is placed (<code>position</code> property):
+                <ul>
+                    <li>
+                        <code>Top</code>: Toolbar appears above the editor (default).
+                    </li>
+                    <li>
+                        <code>Bottom</code>: Toolbar appears below the editor.
+                    </li>
+                </ul>
+            </li>
+
+            <li>
+                <code>Enable Floating</code> - The
+                <code>enableFloating</code> property enables floating mode for the
+                toolbar, allowing the toolbar to remain accessible while scrolling
+                through the editor content.
+            </li>
+        </ul>
+    </div>
+}
+
+@section PreScripts {
+    <script>
+        function onToolbarTypeChange(args) {
+            var editor = document.getElementById('editor').ej2_instances[0];
+            editor.toolbarSettings.type = args.value;
+            editor.dataBind();
+        }
+
+        function onToolbarPositionChange(args) {
+            var editor = document.getElementById('editor').ej2_instances[0];
+            editor.toolbarSettings.position = args.value;
+            editor.dataBind();
+        }
+
+        function onFloatChange(args) {
+            var editor = document.getElementById('editor').ej2_instances[0];
+            editor.toolbarSettings.enableFloating = args.checked;
+            editor.dataBind();
+        }
+    </script>
+}

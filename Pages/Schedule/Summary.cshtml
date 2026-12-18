@@ -1,0 +1,490 @@
+@page
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.Schedule
+@{
+    string[] resources = { "Members" };
+
+    var members = new[]
+    {
+        new { id = 1, text = "Amelia Watson", teamId = 1, role = "Tech Lead", color = "#357cd2" },
+        new { id = 2, text = "Daniel Carter", teamId = 1, role = "Developer", color = "#5978ee" },
+        new { id = 3, text = "Isla Turner", teamId = 2, role = "UX Designer", color = "#df5286" },
+        new { id = 4, text = "Leo Parker", teamId = 2, role = "UI Designer", color = "#865fcf" },
+        new { id = 5, text = "Oscar Reed", teamId = 3, role = "Support Engineer", color = "#1aaa55" },
+        new { id = 6, text = "Ruby Nash", teamId = 3, role = "Success Manager", color = "#00bdae" },
+        new { id = 7, text = "Ethan Scott", teamId = 1, role = "Senior Developer", color = "#ea7a57" },
+        new { id = 8, text = "Sophia Green", teamId = 2, role = "Product Designer", color = "#7fa900" },
+        new { id = 9, text = "Liam Cooper", teamId = 3, role = "Support Specialist", color = "#8e24aa" },
+        new { id = 10, text = "Mia Brooks", teamId = 1, role = "QA Engineer", color = "#f57c00" }
+    };
+}
+
+@section ControlsSection {
+    <div class="col-lg-12 control-section">
+        <div class="content-wrapper">
+
+            <ejs-schedule id="Schedule" width="100%" height="650px" cssClass="summary-schedule"
+                          selectedDate="DateTime.Today" currentView="TimelineWeek" firstDayOfWeek="1"
+                          startHour="08:00" endHour="18:00"
+                          allowDragAndDrop="true" allowResizing="false" allowOverlap="false" rowAutoHeight="false"
+                          showQuickInfo="false" popupOpen="onPopupOpen" actionBegin="onActionBegin"
+                          dataBound="onDataBound" actionComplete="onActionComplete">
+                <e-schedule-timescale enable="true" interval="120" slotCount="1">
+                </e-schedule-timescale>
+
+                <e-schedule-resources>
+                    <e-schedule-resource field="MemberId" title="Member" name="Members"
+                                         allowMultiple="false" dataSource="@members" textField="text"
+                                         idField="id" colorField="color">
+                    </e-schedule-resource>
+                </e-schedule-resources>
+
+                <e-schedule-views>
+                    <e-schedule-view option="Day" displayName="Day">
+                        <e-schedule-view-timescale enable="true" interval="60" slotCount="2">
+                        </e-schedule-view-timescale>
+                        <e-schedule-view-group resources="@resources"></e-schedule-view-group>
+                        <e-schedule-view-summaryrow enable="true" cellUnit="@SummaryRowCellUnit.Week"
+                                                    template="#rowTemplate"
+                                                    labelTemplate="#rowLabelTemplate"
+                                                    totalTemplate="#totalTemplate">
+                        </e-schedule-view-summaryrow>
+                        <e-schedule-view-summarycolumn enable="true" cellUnit="@SummaryColumnCellUnit.MajorSlot"
+                                                       template="#columnTemplate"
+                                                       labelTemplate="#columnLabelTemplate">
+                        </e-schedule-view-summarycolumn>
+                    </e-schedule-view>
+
+                    <e-schedule-view option="Month" displayName="Month">
+                        <e-schedule-view-summaryrow enable="true"
+                                                    template="#monthRowTemplate"
+                                                    totalTemplate="#monthTotalTemplate">
+                        </e-schedule-view-summaryrow>
+                        <e-schedule-view-summarycolumn enable="true"
+                                                       template="#columnTemplate"
+                                                       labelTemplate="#columnLabelTemplate">
+                        </e-schedule-view-summarycolumn>
+                    </e-schedule-view>
+
+                    <e-schedule-view option="TimelineWeek" displayName="Timeline Week"
+                                     resourceHeaderTemplate="#resourceTemplate">
+                        <e-schedule-view-timescale enable="true" interval="120" slotCount="4">
+                        </e-schedule-view-timescale>
+                        <e-schedule-view-group resources="@resources"></e-schedule-view-group>
+                        <e-schedule-view-summaryrow enable="true" cellUnit="@SummaryRowCellUnit.Hour"
+                                                    template="#rowTemplate"
+                                                    labelTemplate="#rowLabelTemplate"
+                                                    totalTemplate="#totalTemplate">
+                        </e-schedule-view-summaryrow>
+                        <e-schedule-view-summarycolumn enable="true"
+                                                       template="#columnTemplate"
+                                                       labelTemplate="#columnLabelTemplate">
+                        </e-schedule-view-summarycolumn>
+                    </e-schedule-view>
+                </e-schedule-views>
+
+                <e-schedule-eventsettings></e-schedule-eventsettings>
+            </ejs-schedule>
+
+            <script id="resourceTemplate" type="text/x-template">
+                <div class="summary-resource">
+                    <span class="summary-avatar" style="${getResourceColor(data)}">
+                        ${getResourceInitial(data)}
+                    </span>
+                    <span class="summary-resource-info">
+                        <span class="summary-resource-name">${getResourceName(data)}</span>
+                        <span class="summary-resource-role">${getResourceRole(data)}</span>
+                    </span>
+                </div>
+            </script>
+
+            <script id="rowTemplate" type="text/x-template">
+                ${getRowTemplateContent(data)}
+            </script>
+
+            <script id="columnTemplate" type="text/x-template">
+                ${getColumnTemplateContent(data)}
+            </script>
+
+            <script id="totalTemplate" type="text/x-template">
+                ${getTotalTemplateContent(data)}
+            </script>
+
+            <script id="monthRowTemplate" type="text/x-template">
+                ${getMonthRowTemplateContent(data)}
+            </script>
+
+            <script id="monthTotalTemplate" type="text/x-template">
+                ${getMonthTotalTemplateContent(data)}
+            </script>
+
+            <script id="rowLabelTemplate" type="text/x-template">
+                ${getRowLabelTemplateContent()}
+            </script>
+
+            <script id="columnLabelTemplate" type="text/x-template">
+                ${getColumnLabelTemplateContent()}
+            </script>
+        </div>
+    </div>
+
+    <style>
+        .summary-schedule .summary-resource { display: flex; align-items: center; gap: 8px; padding: 0 4px; height: 100%; }
+        .summary-schedule .summary-avatar { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+        .summary-schedule .summary-resource-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+        .summary-schedule .summary-resource-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .summary-schedule .summary-resource-role { font-size: 10px; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .summary-schedule .summary-cell { display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%; height: 100%; padding: 3px 6px; font-size: 11px; box-sizing: border-box; overflow: hidden; }
+        .summary-schedule .summary-kpi { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; white-space: nowrap; line-height: 1.35; }
+        .summary-schedule .summary-kpi-label { font-size: 10px; opacity: 0.7; }
+        .summary-schedule .summary-kpi-value { font-weight: 600; }
+        .summary-schedule .summary-row-cell .summary-value { text-align: center; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+        .summary-schedule .summary-compact { flex-direction: row; justify-content: space-around; align-items: center; gap: 4px; padding: 3px 2px; }
+        .summary-schedule .summary-stat { display: flex; flex-direction: column; align-items: center; line-height: 1.25; min-width: 0; }
+        .summary-schedule .summary-bar { height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.1); overflow: hidden; }
+        .summary-schedule .summary-bar-fill { height: 100%; background: #0061d9; }
+        .summary-schedule .summary-total { font-weight: 600; }
+        .summary-schedule .summary-label { display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%; height: 100%; padding: 3px 6px; box-sizing: border-box; font-size: 11px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; }
+        .summary-schedule .summary-label-column { align-items: center; text-align: center; }
+        .e-bigger .custom-field-container { padding-bottom: 10px; }
+    </style>
+
+    <script type="text/javascript">
+        var members = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(members));
+        var hourlyRate = { 1: 120, 2: 95, 3: 60 };
+        var subjects = {
+            1: ['Sprint Planning', 'Feature Development', 'Code Review', 'Architecture Review', 'Release Readiness'],
+            2: ['Design Sprint', 'Prototype Review', 'User Research', 'Design System Update', 'Usability Testing'],
+            3: ['Customer Onboarding', 'Ticket Triage', 'Escalation Call', 'Product Training', 'Feedback Review']
+        };
+        var today = new Date();
+        var weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+        var needsRefresh = true;
+        var OFFICE_START_HOUR = 8;
+        var OFFICE_END_HOUR = 18;
+        var dayHours = OFFICE_END_HOUR - OFFICE_START_HOUR;
+        var schedulerHoursDialog = null;
+
+        function seeded(seed) {
+            var value = Math.sin(seed) * 10000;
+            return value - Math.floor(value);
+        }
+
+        function buildAppointments() {
+            var data = [];
+            var id = 1;
+            var daySeed = weekStart.getFullYear() * 400 + weekStart.getMonth() * 31 + weekStart.getDate();
+            members.forEach(function (member) {
+                for (var day = 0; day < 31; day++) {
+                    var weekend = day > 4;
+                    var count = weekend ? (seeded(daySeed + member.id * 7 + day) > 0.7 ? 1 : 0)
+                        : 2 + Math.floor(seeded(daySeed + member.id * 11 + day * 3) * 3);
+                    var cursor = 10 + Math.floor(seeded(daySeed + member.id + day) * 2);
+                    for (var i = 0; i < count; i++) {
+                        var duration = 1 + Math.floor(seeded(daySeed + member.id * 5 + day * 13 + i) * 3) * 0.5 + (i % 2) * 0.5;
+                        if (cursor + duration > OFFICE_END_HOUR) {
+                            break;
+                        }
+                        var start = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + day);
+                        start.setHours(Math.floor(cursor), (cursor % 1) * 60, 0, 0);
+                        var pool = subjects[member.teamId];
+                        data.push({
+                            Id: id++,
+                            Subject: pool[(member.id + day + i) % pool.length],
+                            StartTime: start,
+                            EndTime: new Date(start.getTime() + duration * 3600000),
+                            Revenue: Math.round(duration * hourlyRate[member.teamId]),
+                            MemberId: member.id
+                        });
+                        cursor += duration + 0.5 + Math.floor(seeded(daySeed + i + day) * 2) * 0.5;
+                    }
+                }
+            });
+            return data;
+        }
+
+        function calculate(args) {
+            var rangeStart = args.startTime.getTime();
+            var rangeEnd = args.endTime.getTime();
+            var hours = 0;
+            var revenue = 0;
+            var list = args.eventData || [];
+            list.forEach(function (item) {
+                var start = new Date(item.StartTime).getTime();
+                var end = new Date(item.EndTime).getTime();
+                var overlap = Math.max(0, Math.min(end, rangeEnd) - Math.max(start, rangeStart)) / 3600000;
+                hours += overlap;
+                revenue += (overlap / ((end - start) / 3600000)) * (Number(item.Revenue) || 0);
+            });
+            var rangeHours = (rangeEnd - rangeStart) / 3600000;
+            var days = args.shownDates ? args.shownDates.length : 1;
+            var headcount = args.resourceData ? 1 : members.length;
+            var capacity = (rangeHours > dayHours ? days * dayHours : rangeHours * days) * headcount;
+            return {
+                count: list.length,
+                hours: Math.round(hours * 10) / 10,
+                revenue: Math.round(revenue * 100) / 100,
+                capacity: capacity,
+                utilization: capacity > 0 ? Math.min(100, Math.round((hours / capacity) * 100)) : 0
+            };
+        }
+
+        function isWithinSchedulerHours(eventData) {
+            if (!eventData || !eventData.StartTime || !eventData.EndTime) {
+                return false;
+            }
+            var start = new Date(eventData.StartTime);
+            var end = new Date(eventData.EndTime);
+            if (isNaN(start.getTime()) || isNaN(end.getTime()) || end <= start || eventData.IsAllDay) {
+                return false;
+            }
+            var isSameDate = start.getFullYear() === end.getFullYear() &&
+                start.getMonth() === end.getMonth() &&
+                start.getDate() === end.getDate();
+            if (!isSameDate) {
+                return false;
+            }
+            var startBoundary = new Date(start.getFullYear(), start.getMonth(), start.getDate(), OFFICE_START_HOUR, 0, 0, 0);
+            var endBoundary = new Date(start.getFullYear(), start.getMonth(), start.getDate(), OFFICE_END_HOUR, 0, 0, 0);
+            return start >= startBoundary && end <= endBoundary;
+        }
+
+        function showSchedulerHoursDialog() {
+            if (!schedulerHoursDialog) {
+                var host = ej.base.createElement('div', { id: 'scheduler-hours-dialog' });
+                document.body.appendChild(host);
+                schedulerHoursDialog = new ej.popups.Dialog({
+                    header: 'Outside Working Hours',
+                    content: 'Events can only be scheduled within working hours',
+                    width: '420px',
+                    isModal: true,
+                    visible: false,
+                    showCloseIcon: true,
+                    closeOnEscape: true,
+                    target: document.body,
+                    buttons: [{
+                        click: function () { schedulerHoursDialog.hide(); },
+                        buttonModel: { content: 'OK', isPrimary: true }
+                    }]
+                });
+                schedulerHoursDialog.appendTo(host);
+            }
+            if (!schedulerHoursDialog.visible) {
+                schedulerHoursDialog.show();
+            }
+        }
+
+        function money(value) {
+            return '$' + (value >= 1000 ? (value / 1000).toFixed(1) + 'k' : String(value));
+        }
+
+        function level(percent) {
+            return percent >= 70 ? 'high' : percent >= 35 ? 'medium' : percent > 0 ? 'low' : 'none';
+        }
+
+        function isCompact() {
+            var scheduleObj = document.getElementById('Schedule').ej2_instances[0];
+            return scheduleObj.currentView === 'Day';
+        }
+
+        function kpiMarkup(label, value) {
+            return '<div class="summary-kpi"><span class="summary-kpi-label">' + label +
+                '</span><span class="summary-kpi-value">' + value + '</span></div>';
+        }
+
+        window.getResourceInitial = function (data) {
+            var item = data && data.resourceData ? data.resourceData : data;
+            var name = item && item.text ? String(item.text) : '';
+            return name ? name.charAt(0) : '';
+        };
+
+        window.getResourceName = function (data) {
+            var item = data && data.resourceData ? data.resourceData : data;
+            return item && item.text ? String(item.text) : '';
+        };
+
+        window.getResourceRole = function (data) {
+            var item = data && data.resourceData ? data.resourceData : data;
+            return item && item.role ? String(item.role) : '';
+        };
+
+        window.getResourceColor = function (data) {
+            var item = data && data.resourceData ? data.resourceData : data;
+            var color = item && item.color ? item.color : '#357cd2';
+            return 'background:' + color + ';';
+        };
+
+        window.getRowTemplateContent = function (args) {
+            if (!args || args.mode !== 'Refresh') {
+                return '';
+            }
+            var metrics = calculate(args);
+            var compact = isCompact();
+            var content = compact
+                ? '<span class="summary-value">' + metrics.count + '</span>' +
+                  '<span class="summary-value">' + metrics.hours + 'h</span>' +
+                  '<span class="summary-value">' + money(metrics.revenue) + '</span>'
+                : kpiMarkup('Events', metrics.count) +
+                  kpiMarkup('Hours', metrics.hours + 'h') +
+                  kpiMarkup('Revenue', money(metrics.revenue));
+            return '<div class="summary-cell summary-row-cell level-' + level(metrics.utilization) + '">' + content + '</div>';
+        };
+
+        window.getColumnTemplateContent = function (args) {
+            if (!args || args.mode !== 'Refresh') {
+                return '';
+            }
+            var metrics = calculate(args);
+            var content;
+            if (isCompact()) {
+                content = '<div class="summary-stat"><span class="summary-kpi-value">' + metrics.count + '</span><span class="summary-kpi-label">Tasks</span></div>' +
+                    '<div class="summary-stat"><span class="summary-kpi-value">' + metrics.hours + 'h</span><span class="summary-kpi-label">Hours</span></div>' +
+                    '<div class="summary-stat"><span class="summary-kpi-value">' + metrics.utilization + '%</span><span class="summary-kpi-label">Util</span></div>';
+                return '<div class="summary-cell summary-column-cell summary-compact level-' + level(metrics.utilization) + '">' + content + '</div>';
+            }
+            content = kpiMarkup('Tasks', metrics.count) +
+                kpiMarkup('Hours', metrics.hours + 'h') +
+                kpiMarkup('Util', metrics.utilization + '%') +
+                '<div class="summary-bar"><div class="summary-bar-fill" style="width:' + metrics.utilization + '%"></div></div>';
+            return '<div class="summary-cell summary-column-cell level-' + level(metrics.utilization) + '">' + content + '</div>';
+        };
+
+        window.getTotalTemplateContent = function (args) {
+            if (!args || args.mode !== 'Refresh') {
+                return '';
+            }
+            var metrics = calculate(args);
+            return '<div class="summary-cell summary-total">' +
+                kpiMarkup('Events', metrics.count) +
+                kpiMarkup('Hours', metrics.hours + 'h') +
+                kpiMarkup('Revenue', money(metrics.revenue)) + '</div>';
+        };
+
+        window.getMonthRowTemplateContent = function (args) {
+            if (!args || args.mode !== 'Refresh') {
+                return '';
+            }
+            var metrics = calculate(args);
+            return '<div class="summary-cell summary-row-cell summary-month-cell level-' + level(metrics.utilization) + '">' +
+                '<span class="summary-value">' + metrics.count + ' Tasks</span></div>';
+        };
+
+        window.getMonthTotalTemplateContent = function (args) {
+            if (!args || args.mode !== 'Refresh') {
+                return '';
+            }
+            var metrics = calculate(args);
+            return '<div class="summary-cell summary-total">' + kpiMarkup('Hours', metrics.hours + 'h') + '</div>';
+        };
+
+        window.getRowLabelTemplateContent = function () {
+            return '<div class="summary-label"><span>Events</span><span>Hours</span><span>Revenue</span></div>';
+        };
+
+        window.getColumnLabelTemplateContent = function () {
+            return '<div class="summary-label summary-label-column">Summary</div>';
+        };
+
+        window.onPopupOpen = function (args) {
+            if (args.type !== 'Editor' || args.element.querySelector('.e-revenue-container')) {
+                return;
+            }
+            var formElement = args.element.querySelector('.e-schedule-form');
+            var titleRow = args.element.querySelector('.e-title-location-row');
+            if (!formElement || !formElement.firstChild || !titleRow) {
+                return;
+            }
+            var row = ej.base.createElement('div', { className: 'custom-field-row e-revenue-container' });
+            formElement.firstChild.insertBefore(row, titleRow.nextSibling);
+            var container = ej.base.createElement('div', { className: 'custom-field-container' });
+            var input = ej.base.createElement('input', {
+                className: 'e-field',
+                attrs: { name: 'Revenue' }
+            });
+            container.appendChild(input);
+            row.appendChild(container);
+            new ej.inputs.NumericTextBox({
+                value: args.data && args.data.Revenue ? Number(args.data.Revenue) : 0,
+                min: 0,
+                format: 'c0',
+                floatLabelType: 'Always',
+                placeholder: 'Revenue'
+            }).appendTo(input);
+            input.setAttribute('name', 'Revenue');
+        };
+
+        window.onActionBegin = function (args) {
+            if (args.requestType !== 'eventCreate' && args.requestType !== 'eventChange') {
+                return;
+            }
+            var changedEvents = Array.isArray(args.data) ? args.data : [args.data];
+            for (var index = 0; index < changedEvents.length; index++) {
+                if (!isWithinSchedulerHours(changedEvents[index])) {
+                    args.cancel = true;
+                    showSchedulerHoursDialog();
+                    return;
+                }
+            }
+        };
+
+        window.onDataBound = function () {
+            var scheduleObj = document.getElementById('Schedule').ej2_instances[0];
+            if (needsRefresh) {
+                needsRefresh = false;
+                scheduleObj.eventSettings.dataSource = buildAppointments();
+                scheduleObj.refreshEvents();
+            }
+        };
+
+        window.onActionComplete = function (args) {
+            if (args.requestType === 'viewNavigate' || args.requestType === 'dateNavigate') {
+                needsRefresh = true;
+            }
+        };
+    </script>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>
+            This sample demonstrates a summary row and summary column that show several metrics in the Scheduler. In this sample,
+            the summary row shows the appointments, hours, and revenue for each time slot, and the
+            summary column shows the tasks, hours, and utilization for each team member in Timeline week view. In the Day view, the summary row
+            covers the whole day, and the summary column covers each hour. In the Month view, the summary row shows the number of tasks for each day,
+            and the grand total cell shows the total hours for the month.
+        </p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>
+            The summary is enabled with the <code>enable</code> option of <code>summaryRow</code> and <code>summaryColumn</code>, configured separately for each view. The <code>cellUnit</code> option defines the range each summary cell covers. In the Day view, the summary row uses <code>Week</code> (the whole day) and the summary column uses <code>MajorSlot</code> (one hour). In the Timeline Week view, the summary row uses <code>Hour</code> (one time slot) and the summary column uses the default cell unit (one team member row). The grand total is shown where the summary row and column meet.
+        </p>
+        <p>
+            The Month view has a summary row only, with a <code>template</code> that shows the number of tasks for each day and a <code>totalTemplate</code> that shows the hours for the visible month. The <code>group</code> option is set on the Day and Timeline Week views, so the Month view is not grouped by resource.
+        </p>
+        <p>
+            Summary cells are rendered with the <code>template</code>, <code>labelTemplate</code>, and <code>totalTemplate</code> options. The template receives the time range, resource data, and appointments of the cell, so several metrics can be shown in one cell.
+        </p>
+        <p>
+            Looking for the full ASP.NET Core Scheduler component overview, features, pricing, and documentation? Visit our <a target="_blank" href="https://www.syncfusion.com/scheduler-sdk/aspnet-core-scheduler" aria-label="Navigate to the ASP.NET Core Scheduler FT page">ASP.NET Core Scheduler</a> page.
+        </p>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates multiple Scheduler summaries in ASP.NET Core, including event, hour, revenue, and utilization metrics." />
+}
+
+@section Title {
+    <title>ASP.NET Core Scheduler Multiple Summary Example - Syncfusion Demos</title>
+}
+
+@section Header {
+    <h1 class="sb-sample-text">Example of Multiple Summary in ASP.NET Core Scheduler Control</h1>
+}
+
+@section CustomCanonicalURL {
+    <link rel="canonical" href="https://www.syncfusion.com/scheduler-sdk/aspnet-core-scheduler" />
+}

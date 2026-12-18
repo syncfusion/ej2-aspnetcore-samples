@@ -1,0 +1,338 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Schedule.PartnerScheduler
+
+@using Syncfusion.EJ2
+
+@{
+    var resourceNames = new string[] { "Projects" };
+    var events = Model.Events;
+}
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="content-wrapper partner-scheduler-wrapper">
+            <div class="partner-scheduler-container">
+                <ejs-schedule id="Scheduler1" width="100%" height="375px" selectedDate="@Model.SelectedDate" currentView="TimelineWeek" startHour="06:00" endHour="20:00" showHeaderBar="true" rowAutoHeight="true" resourceHeaderTemplate="#resource-template" eventRendered="onEventRendered" scrollChange="onScrollChange1" actionComplete="onActionComplete">
+                    <e-schedule-timescale enable="true" interval="60" slotCount="1"></e-schedule-timescale>
+                    <e-schedule-views>
+                        <e-schedule-view option="TimelineWeek"></e-schedule-view>
+                    </e-schedule-views>
+                    <e-schedule-group resources="@resourceNames"></e-schedule-group>
+                    <e-schedule-resources>
+                        <e-schedule-resource dataSource="@Model.Schedule1Resources" field="ResourceId" title="Resource" name="Projects" allowMultiple="false" textField="Text" idField="Id" colorField="Color"></e-schedule-resource>
+                    </e-schedule-resources>
+                    <e-schedule-eventsettings dataSource="@events">
+                        <e-eventsettings-fields id="Id">
+                            <e-field-subject name="Subject" title="Task Name"></e-field-subject>
+                            <e-field-starttime name="StartTime" title="Start Time"></e-field-starttime>
+                            <e-field-endtime name="EndTime" title="End Time"></e-field-endtime>
+                        </e-eventsettings-fields>
+                    </e-schedule-eventsettings>
+                </ejs-schedule>
+                <ejs-schedule id="Scheduler2" width="100%" height="300px" selectedDate="@Model.SelectedDate" currentView="TimelineWeek" startHour="06:00" endHour="20:00" showHeaderBar="true" rowAutoHeight="true" resourceHeaderTemplate="#resource-template" eventRendered="onEventRendered" scrollChange="onScrollChange2" actionComplete="onActionComplete">
+                    <e-schedule-timescale enable="true" interval="60" slotCount="1"></e-schedule-timescale>
+                    <e-schedule-views>
+                        <e-schedule-view option="TimelineWeek"></e-schedule-view>
+                    </e-schedule-views>
+                    <e-schedule-group resources="@resourceNames"></e-schedule-group>
+                    <e-schedule-resources>
+                        <e-schedule-resource dataSource="@Model.Schedule2Resources" field="ResourceId" title="Resource" name="Projects" allowMultiple="false" textField="Text" idField="Id" colorField="Color"></e-schedule-resource>
+                    </e-schedule-resources>
+                    <e-schedule-eventsettings dataSource="@events">
+                        <e-eventsettings-fields id="Id">
+                            <e-field-subject name="Subject" title="Task Name"></e-field-subject>
+                            <e-field-starttime name="StartTime" title="Start Time"></e-field-starttime>
+                            <e-field-endtime name="EndTime" title="End Time"></e-field-endtime>
+                        </e-eventsettings-fields>
+                    </e-schedule-eventsettings>
+                </ejs-schedule>
+            </div>
+        </div>
+    </div>
+
+    <script id="resource-template" type="text/x-template">
+        <div class="template-wrap">
+            <div class="resource-image ${getEmployeeImage(data)}"></div>
+            <div class="resource-details">
+                <div class="resource-name">${getEmployeeName(data)}</div>
+                <div class="resource-designation">${getEmployeeRole(data)}</div>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/javascript">
+        if (ej.schedule.ScrollTracker) {
+            ej.schedule.Schedule.Inject(ej.schedule.ScrollTracker);
+        }
+
+        window.getEmployeeName = function (data) {
+            if (!data) { return ''; }
+            if (data.resourceData && data.resource && data.resource.textField) {
+                return data.resourceData[data.resource.textField] || '';
+            }
+            return data.resourceName || (data.resourceData ? data.resourceData.Text : '') || '';
+        };
+        window.getEmployeeImage = function (data) {
+            var name = window.getEmployeeName(data);
+            return name ? name.toLowerCase().replace(/\s+/g, '-') : '';
+        };
+        window.getEmployeeRole = function (data) {
+            return (data && data.resourceData && data.resourceData.Role) ? data.resourceData.Role : '';
+        };
+
+        var isScheduler1Syncing = false;
+        var isScheduler2Syncing = false;
+        var isNavigationSyncing = false;
+        var isDataSyncing = false;
+
+        function getScheduler(id) {
+            return document.getElementById(id).ej2_instances[0];
+        }
+
+        function syncScroll(args, target) {
+            var scrollPos = (args.position && typeof args.position.left === 'number') ? args.position.left : args.left;
+            target.setScrollPosition({ region: args.region, top: args.position.top, left: scrollPos });
+        }
+
+        function onScrollChange1(args) {
+            if (isScheduler2Syncing) { return; }
+            isScheduler1Syncing = true;
+            syncScroll(args, getScheduler('Scheduler2'));
+            window.requestAnimationFrame(function () { isScheduler1Syncing = false; });
+        }
+
+        function onScrollChange2(args) {
+            if (isScheduler1Syncing) { return; }
+            isScheduler2Syncing = true;
+            syncScroll(args, getScheduler('Scheduler1'));
+            window.requestAnimationFrame(function () { isScheduler2Syncing = false; });
+        }
+
+        function onEventRendered(args) {
+            var color = args.data.CategoryColor;
+            if (color) {
+                args.element.style.backgroundColor = color;
+                args.element.style.borderColor = color;
+            }
+        }
+
+        function syncPartnerSchedulers() {
+            if (isNavigationSyncing) { return; }
+            isNavigationSyncing = true;
+            var scheduler1 = getScheduler('Scheduler1');
+            var scheduler2 = getScheduler('Scheduler2');
+            scheduler2.currentView = scheduler1.currentView;
+            scheduler2.selectedDate = new Date(scheduler1.selectedDate);
+            scheduler2.dataBind();
+            window.requestAnimationFrame(function () { isNavigationSyncing = false; });
+        }
+
+        function onActionComplete(args) {
+            var partner = this.element.id === 'Scheduler1' ? getScheduler('Scheduler2') : getScheduler('Scheduler1');
+            var isDataAction = args.requestType === 'eventChanged' || args.requestType === 'eventCreated' || args.requestType === 'eventRemoved';
+            var copy = function (event) { return Object.assign({}, event); };
+            if (isDataAction && isDataSyncing) {
+                // Change forwarded from the partner scheduler; do not send it back.
+                isDataSyncing = false;
+                return;
+            }
+            if (args.requestType === 'eventCreated' && args.addedRecords && args.addedRecords.length) {
+                isDataSyncing = true;
+                partner.addEvent(args.addedRecords.map(copy));
+            } else if (args.requestType === 'eventChanged' && args.changedRecords && args.changedRecords.length) {
+                isDataSyncing = true;
+                partner.saveEvent(args.changedRecords.map(copy));
+            } else if (args.requestType === 'eventRemoved' && args.deletedRecords && args.deletedRecords.length) {
+                isDataSyncing = true;
+                partner.deleteEvent(args.deletedRecords.map(copy));
+            }
+            if (args.requestType === 'viewNavigate' || args.requestType === 'dateNavigate') {
+                syncPartnerSchedulers();
+            }
+        }
+    </script>
+
+    <style>
+        .partner-scheduler-wrapper {
+            padding: 10px 0;
+        }
+
+        .partner-scheduler-container {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: visible;
+        }
+
+        .e-resource-text {
+            display: none !important;
+        }
+
+        #Scheduler1 {
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+            height: 415px !important;
+        }
+
+        #Scheduler2 {
+            height: 305px !important;
+        }
+
+        #Scheduler2 .e-date-header-wrap,
+        #Scheduler2 .e-schedule-toolbar {
+            display: none !important;
+        }
+
+        .partner-scheduler-container .e-schedule .e-timeline-view .e-date-header-wrap table col,
+        .partner-scheduler-container .e-schedule .e-timeline-view .e-content-wrap table col {
+            width: 100px;
+        }
+
+        .partner-scheduler-container .e-schedule .e-timeline-view .e-resource-left-td {
+            width: 170px;
+        }
+
+        .partner-scheduler-container .e-schedule .e-timeline-view .e-work-cells,
+        .partner-scheduler-container .e-schedule .e-timeline-view .e-resource-cells {
+            height: 60px;
+        }
+
+        .partner-scheduler-container .template-wrap {
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .partner-scheduler-container .resource-image {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            margin-right: 10px;
+        }
+
+        .partner-scheduler-container .resource-image.arcady { background-image: url('@Url.Content("~/css/schedule/images/will-smith.png")'); }
+        .partner-scheduler-container .resource-image.dave { background-image: url('@Url.Content("~/css/schedule/images/robson.png")'); }
+        .partner-scheduler-container .resource-image.henrik { background-image: url('@Url.Content("~/css/schedule/images/EmployeeShiftImage/Michael.png")'); }
+        .partner-scheduler-container .resource-image.linda { background-image: url('@Url.Content("~/css/schedule/images/alice.png")'); }
+        .partner-scheduler-container .resource-image.maxim { background-image: url('@Url.Content("~/css/schedule/images/laura.png")'); }
+        .partner-scheduler-container .resource-image.mike { background-image: url('@Url.Content("~/css/schedule/images/robert.png")'); }
+        .partner-scheduler-container .resource-image.lee { background-image: url('@Url.Content("~/css/schedule/images/margaret.png")'); }
+        .partner-scheduler-container .resource-image.benjamin { background-image: url('@Url.Content("~/css/schedule/images/EmployeeShiftImage/Benjamin.png")'); }
+        .partner-scheduler-container .resource-image.chloe { background-image: url('@Url.Content("~/css/schedule/images/EmployeeShiftImage/Chloe.png")'); }
+        .partner-scheduler-container .resource-image.robson { background-image: url('@Url.Content("~/css/schedule/images/robson.png")'); }
+        .partner-scheduler-container .resource-image.olivia { background-image: url('@Url.Content("~/css/schedule/images/EmployeeShiftImage/Olivia.png")'); }
+
+        .partner-scheduler-container .resource-details {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .partner-scheduler-container .resource-name {
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .partner-scheduler-container .resource-designation {
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .partner-scheduler-container .e-schedule .e-timeline-view .e-appointment {
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .bootstrap5-dark .partner-scheduler-container,
+        .tailwind-dark .partner-scheduler-container,
+        .material-dark .partner-scheduler-container,
+        .material3-dark .partner-scheduler-container,
+        .fluent2-dark .partner-scheduler-container,
+        .fluent2-highcontrast .partner-scheduler-container {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .bootstrap5-dark #Scheduler1,
+        .tailwind-dark #Scheduler1,
+        .material-dark #Scheduler1,
+        .material3-dark #Scheduler1,
+        .fluent2-dark #Scheduler1,
+        .fluent2-highcontrast #Scheduler1 {
+            border-bottom-color: #334155;
+        }
+
+        .bootstrap5-dark .partner-scheduler-container .resource-name,
+        .tailwind-dark .partner-scheduler-container .resource-name,
+        .material-dark .partner-scheduler-container .resource-name,
+        .material3-dark .partner-scheduler-container .resource-name,
+        .fluent2-dark .partner-scheduler-container .resource-name,
+        .fluent2-highcontrast .partner-scheduler-container .resource-name {
+            color: #f1f5f9;
+        }
+
+        .bootstrap5-dark .partner-scheduler-container .resource-designation,
+        .tailwind-dark .partner-scheduler-container .resource-designation,
+        .material-dark .partner-scheduler-container .resource-designation,
+        .material3-dark .partner-scheduler-container .resource-designation,
+        .fluent2-dark .partner-scheduler-container .resource-designation,
+        .fluent2-highcontrast .partner-scheduler-container .resource-designation {
+            color: #94a3b8;
+        }
+
+        @@media (max-width: 768px) {
+            .partner-scheduler-container .e-schedule .e-timeline-view .e-resource-left-td {
+                width: 100px;
+            }
+
+            .partner-scheduler-container .resource-image {
+                width: 28px;
+                height: 28px;
+                margin-right: 6px;
+            }
+
+            .partner-scheduler-container .resource-designation {
+                display: none;
+            }
+        }
+    </style>
+}
+@*custom code start*@
+@section Meta{
+    <meta name="description" content="This example demonstrates synchronized scrolling between partner Scheduler instances in ASP.NET Core Scheduler control. Explore here for more details." />
+}
+@*custom code end*@
+@section ActionDescription{
+    <div id="action-description">
+        <p>
+            This sample demonstrates how two Scheduler instances that stay synchronized. Scrolling (horizontal and vertical), date and view navigation, and creating, editing, or deleting appointments in one Scheduler are reflected in the other. Each Scheduler shows a different set of resources, so multiple teams can be compared side by side on the same timeline.
+        </p>
+    </div>
+}
+@section Description{
+    <div id="description">
+        <p>
+            The <code>ScrollTracker</code> module is injected to stay synchronized two Scheduler instances while scrolling. When the <code>scrollChange</code> event is triggered, the current scroll position is applied to the partner Scheduler with the <code>setScrollPosition</code> method. A synchronization flag stops the two Schedulers from updating each other in a loop, and the flag is reset with <code>requestAnimationFrame</code>.
+        </p>
+        <p>
+            Both Schedulers use the same appointment data source, so a change made in one is available to the other. Navigation and appointment changes are synchronized in the <code>actionComplete</code> event.
+        </p>
+        <p>
+            Looking for the full ASP.NET Core Scheduler component overview, features, pricing, and documentation? Visit our <a target="_blank" href="https://www.syncfusion.com/scheduler-sdk/aspnet-core-scheduler" aria-label="Navigate to the ASP.NET Core Scheduler FT page">ASP.NET Core Scheduler</a> page.
+        </p>
+    </div>
+}
+@section Title{
+    <title>ASP.NET Core Scheduler Partner Scheduler Example - Syncfusion Demos </title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Partner Scheduler in ASP.NET Core Scheduler Control</h1>
+}
